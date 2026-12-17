@@ -1,5 +1,5 @@
 # Quick check on NEW coins (never used when the settings were picked)
-Generated 2026-12-17T08:30:21.341Z. Fee 0.1% per side, no slippage, 2 years. Coins ranked 41 to 140 by volume today. Coins that died are missing, so results are a bit flattering.
+Generated 2026-12-17T08:31:28.576Z. Fee 0.1% per side, no slippage, 2 years. Coins ranked 41 to 140 by volume today. Coins that died are missing, so results are a bit flattering.
 Rule: a setting only "holds" if PF is above 1.2 overall AND above 1 in all 3 time periods AND has at least 150 trades. Anything less is not proof.
 Coins tested: 100
 
