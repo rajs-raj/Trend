@@ -1,0 +1,23 @@
+name: range2
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  range2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Test sideways breakout on 2 years of coins
+        run: node range2.js
+      - name: Save result
+        run: |
+          git config user.name "scanner"
+          git config user.email "scanner@users.noreply.github.com"
+          git add range2.md
+          git commit -m "range2 result" || echo "nothing to save"
+          for i in 1 2 3 4; do git pull --rebase && git push && break || sleep 6; done
