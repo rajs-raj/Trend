@@ -1,0 +1,23 @@
+name: pstest
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  pstest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Pro Scalper test
+        run: node pstest.js
+      - name: Save result
+        run: |
+          git config user.name "scanner"
+          git config user.email "scanner@users.noreply.github.com"
+          git add pstest.md pstest.json
+          git commit -m "pstest result" || echo "nothing to save"
+          for i in 1 2 3 4; do git pull --rebase && git push && break || sleep 6; done
