@@ -1,0 +1,23 @@
+name: xtest
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  xtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Strategy test 2
+        run: node xtest.js
+      - name: Save result
+        run: |
+          git config user.name "scanner"
+          git config user.email "scanner@users.noreply.github.com"
+          git add xtest.md xtest.json
+          git commit -m "xtest result" || echo "nothing to save"
+          for i in 1 2 3 4; do git pull --rebase && git push && break || sleep 6; done
