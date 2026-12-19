@@ -1,0 +1,13 @@
+name: ntfytest
+on:
+  workflow_dispatch:
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send one test phone notification
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          if [ -z "$NTFY_TOPIC" ]; then echo "NTFY_TOPIC secret is EMPTY"; exit 1; fi
+          curl -sS -o /dev/null -w "ntfy http status: %{http_code}\n" -H "Title: TEST alert" -H "Priority: high" -d "If you see this on your phone, alerts work." "https://ntfy.sh/$NTFY_TOPIC"
