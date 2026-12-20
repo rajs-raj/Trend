@@ -1,0 +1,17 @@
+name: cleanup
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remove old finished test files
+        run: |
+          git config user.name "scanner"
+          git config user.email "scanner@users.noreply.github.com"
+          git rm -q --ignore-unmatch bg1.html backtest.js bigmove.js bigmove.json bigmove.md check.js check.md check2.js check2.md check3.js check3.md discover.js discover.json discover.md dtest.js dtest.json dtest.md gtest.js gtest.json gtest.md itest.js itest.json itest.md proof.js proof.md pstest.js pstest.json pstest.md quality.js quality.md range.js range.md range2.js range2.md regime.js regime.md results.json results.md stest.js stest.json stest.md strat.js strat.json strat.md xtest.js xtest.json xtest.md
+          git commit -m "cleanup old test files" || echo "nothing to remove"
+          for i in 1 2 3 4; do git pull --rebase && git push && break || sleep 6; done
