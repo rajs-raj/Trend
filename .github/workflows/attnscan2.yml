@@ -1,0 +1,30 @@
+name: attnscan2
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '12,42 * * * *'
+permissions:
+  contents: write
+concurrency:
+  group: attnscan
+  cancel-in-progress: false
+jobs:
+  attnscan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Attention scan
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: node attnscan.js
+      - name: Save log
+        run: |
+          git config user.name "scanner"
+          git config user.email "scanner@users.noreply.github.com"
+          git add attnlog.json
+          git commit -m "attention log" || echo "nothing to save"
+          for i in 1 2 3 4; do git pull --rebase && git push && break || sleep 6; done
