@@ -17,7 +17,7 @@ Only 1 closed trade. Too few to conclude anything. Need 30+, better 100+.
 
 | Coin | Side | Stars | Now |
 |---|---|---|---|
-| RARE | SELL | 4 | +0.26R |
+| RARE | SELL | 4 | +0.27R |
 
 ## Closed (latest 30)
 
