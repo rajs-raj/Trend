@@ -1,0 +1,30 @@
+name: tlab
+on:
+  schedule:
+    - cron: "17,47 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: tlab
+  cancel-in-progress: false
+jobs:
+  tlab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Forex and Stock Cloud Lab
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: node tlab.js
+      - name: Save results
+        run: |
+          git config user.name "scanner"
+          git config user.email "scanner@users.noreply.github.com"
+          git add cloudlab_fx.json cloudlab_fx.md
+          git commit -m "forex stock lab" || echo "nothing to save"
+          for i in 1 2 3 4; do git pull --rebase && git push && break || sleep 6; done
