@@ -16,7 +16,7 @@ Only 0 closed trades. Too few to conclude anything. Need 30+, better 100+.
 
 | Coin | Side | Stars | Now |
 |---|---|---|---|
-| LUNC | SELL | 3 | +0.09R |
+| LUNC | SELL | 3 | +0.12R |
 
 ## Closed (latest 30)
 
