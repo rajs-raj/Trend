@@ -1,6 +1,6 @@
 # Cloud Lab: Forex and Stock (paper trades, no real money)
 
-Last run FAILED: Unexpected end of JSON input
+Last run FAILED: fapi.binance.com: HTTP 451 { "code": 0, "msg": "Service unavailable from a restricted location ac | fapi1.binance.com: empty answer (HTTP 202) | fapi2.binance.com: empty answer (HTTP 202) | fapi3.binance.com: empty answer (HTTP 202)
 
 ## Forex
 

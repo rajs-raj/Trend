@@ -1,1 +1,1 @@
-{"sumDay":"2026-12-21","chk":1797877012517,"status":{"ok":false,"t":1797877012517,"nForex":0,"nStock":0,"err":"Unexpected end of JSON input"},"tr":[]}
+{"sumDay":"2026-12-21","chk":1797877708085,"status":{"ok":false,"t":1797877708085,"nForex":0,"nStock":0,"err":"fapi.binance.com: HTTP 451 { \"code\": 0, \"msg\": \"Service unavailable from a restricted location ac | fapi1.binance.com: empty answer (HTTP 202) | fapi2.binance.com: empty answer (HTTP 202) | fapi3.binance.com: empty answer (HTTP 202)"},"tr":[]}
