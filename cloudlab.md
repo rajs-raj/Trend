@@ -12,9 +12,11 @@ Only 0 closed trades. Too few to conclude anything. Need 30+, better 100+.
 |---|---|---|---|---|
 | **All** | 0 | - | - | - |
 
-## Open (0)
+## Open (1)
 
-None.
+| Coin | Side | Stars | Now |
+|---|---|---|---|
+| LUNC | SELL | 3 | +0.00R |
 
 ## Closed (latest 30)
 
