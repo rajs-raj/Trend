@@ -1,0 +1,23 @@
+name: ztest
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  ztest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Origin zone test
+        run: node ztest.js
+      - name: Save result
+        run: |
+          git config user.name "scanner"
+          git config user.email "scanner@users.noreply.github.com"
+          git add ztest.md ztest.json
+          git commit -m "ztest result" || echo "nothing to save"
+          for i in 1 2 3 4; do git pull --rebase && git push && break || sleep 6; done
