@@ -14,9 +14,11 @@ Only 2 closed trades. Too few to conclude anything. Need 30+, better 100+.
 | 3 stars | 1 | 100% | +0.43R | inf |
 | **All** | 2 | 100% | +0.44R | inf |
 
-## Open (0)
+## Open (1)
 
-None.
+| Coin | Side | Stars | Now |
+|---|---|---|---|
+| ALGO | BUY | 3 | +0.00R |
 
 ## Closed (latest 30)
 
