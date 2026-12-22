@@ -2,7 +2,7 @@
 
 ## Verdict summary
 
-Only 2 closed trades. Too few to conclude anything. Need 30+, better 100+.
+Only 3 closed trades. Too few to conclude anything. Need 30+, better 100+.
 
 4h Trend signals only, 3 stars and above, fee and slippage 0.3% included. Runs on GitHub, the app can stay closed.
 
@@ -11,19 +11,18 @@ Only 2 closed trades. Too few to conclude anything. Need 30+, better 100+.
 | Stars | Trades | Win | Avg R | PF |
 |---|---|---|---|---|
 | 4 stars | 1 | 100% | +0.44R | inf |
-| 3 stars | 1 | 100% | +0.43R | inf |
-| **All** | 2 | 100% | +0.44R | inf |
+| 3 stars | 2 | 100% | +0.48R | inf |
+| **All** | 3 | 100% | +0.47R | inf |
 
-## Open (1)
+## Open (0)
 
-| Coin | Side | Stars | Now |
-|---|---|---|---|
-| ALGO | BUY | 3 | +0.40R |
+None.
 
 ## Closed (latest 30)
 
 | Coin | Side | Stars | Result |
 |---|---|---|---|
+| ALGO | BUY | 3 | +0.52R TP |
 | RARE | SELL | 4 | +0.44R TP |
 | LUNC | SELL | 3 | +0.43R TP |
 
