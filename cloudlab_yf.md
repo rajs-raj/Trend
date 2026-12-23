@@ -8,7 +8,7 @@ Only 0 closed trades. Too few to conclude anything. Need 100+, and many trades a
 
 | Closed | Win | Avg R | PF | Open |
 |---|---|---|---|---|
-| 0 | - | - | - | 0 |
+| 0 | - | - | - | 1 |
 
 ## Stock
 
