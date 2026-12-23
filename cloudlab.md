@@ -18,8 +18,8 @@ Only 3 closed trades. Too few to conclude anything. Need 30+, better 100+.
 
 | Coin | Side | Stars | Now |
 |---|---|---|---|
-| DASH | SELL | 3 | -0.03R |
-| MEME | SELL | 3 | +0.04R |
+| DASH | SELL | 3 | -0.06R |
+| MEME | SELL | 3 | +0.00R |
 
 ## Closed (latest 30)
 
