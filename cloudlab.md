@@ -20,7 +20,7 @@ Only 3 closed trades. Too few to conclude anything. Need 30+, better 100+.
 |---|---|---|---|
 | KAITO | SELL | 3 | -0.02R |
 | DASH | SELL | 3 | -0.09R |
-| MEME | SELL | 3 | -0.16R |
+| MEME | SELL | 3 | -0.18R |
 
 ## Closed (latest 30)
 
