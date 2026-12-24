@@ -19,11 +19,11 @@ Only 3 closed trades. Too few to conclude anything. Need 30+, better 100+.
 | Coin | Side | Stars | Now |
 |---|---|---|---|
 | OPG | SELL | 3 | -0.47R |
-| TLM | SELL | 3 | -0.07R |
+| TLM | SELL | 3 | -0.08R |
 | RVN | SELL | 4 | -0.15R |
-| KAITO | SELL | 3 | -0.19R |
-| DASH | SELL | 3 | -0.39R |
-| MEME | SELL | 3 | -0.23R |
+| KAITO | SELL | 3 | -0.21R |
+| DASH | SELL | 3 | -0.38R |
+| MEME | SELL | 3 | -0.27R |
 
 ## Closed (latest 30)
 
