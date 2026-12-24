@@ -547,6 +547,7 @@ button,.srow,.btn,#bnav button{touch-action:manipulation}
     <button data-n="sig" class="on"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Scanner</button>
     <button data-n="mv"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>Big Move</button>
     <button data-n="chart"><svg viewBox="0 0 24 24"><path d="M6 4v16M6 8h0M6 7h0M3.5 8h5v7h-5zM18 3v18M15.5 6h5v9h-5z"/></svg>Chart</button>
+    <button data-n="jh" type="button"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 12h16M12 4v16"/></svg>Jharokha</button>
     <button data-n="perf"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Performance</button>
     <button data-n="lab"><svg viewBox="0 0 24 24"><path d="M5 4h14v4H5zM7 8v12h10V8M10 12h4M10 16h4"/></svg>Paper Lab</button>
     <button data-n="tools"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 5v4M8 15v4"/></svg>Tools</button>
@@ -3435,6 +3436,7 @@ function backTop(){
   var g=function(id){return document.getElementById(id)};
   if(document.documentElement.classList.contains('lk'))return 'lock';
   var d=g('disc');if(d&&getComputedStyle(d).display!=='none'&&d.offsetParent!==null)return 'lock';
+  if(window.__jhOn&&window.__jhOn()){window.__jhClose();return 'jh'}
   var sg=g('sgc');if(sg&&sg.classList.contains('on')){sg.classList.remove('on');return 'sgc'}
   var xo=g('exov');if(xo&&xo.classList.contains('on')){xo.classList.remove('on');try{window.speechSynthesis.cancel()}catch(e){}return 'ex'}
   var ovl=['gxjrn','gxbkp','gxrisk','gxpls'];for(var oi=0;oi<ovl.length;oi++){var oe=g(ovl[oi]);if(oe&&oe.classList.contains('show')){oe.classList.remove('show');return ovl[oi]}}
@@ -6522,6 +6524,7 @@ home:'<path d="M4 11.2 12 4l8 7.2V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.2a1 1 0 0 0-1-1
 sig:'<path d="M13.2 3 5 13.3h5.6L9.8 21 19 10.2h-5.7z"/>',
 chart:'<path fill="none" d="M7.5 3.5v3M7.5 14.5v3.5M16.5 6v2.5M16.5 17v3"/><rect x="5.2" y="6.5" width="4.6" height="8" rx="1.2"/><rect x="14.2" y="8.5" width="4.6" height="8.5" rx="1.2"/>',
 mv:'<path fill="none" d="M3.5 16.5 9.5 10l4 4 7-7.5M15.5 6.5h5v5"/>',
+jh:'<rect x="3.8" y="3.8" width="7" height="7" rx="1.6"/><rect x="13.2" y="3.8" width="7" height="7" rx="1.6"/><rect x="3.8" y="13.2" width="7" height="7" rx="1.6"/><rect x="13.2" y="13.2" width="7" height="7" rx="1.6"/>',
 perf:'<rect x="4" y="11" width="3.6" height="9" rx="1"/><rect x="10.2" y="4.5" width="3.6" height="15.5" rx="1"/><rect x="16.4" y="13.5" width="3.6" height="6.5" rx="1"/>',
 bt:'<circle cx="12" cy="12" r="8" stroke="none"/><path fill="none" d="M4 12a8 8 0 1 0 2.6-5.9M4 4.5v4h4M12 8v4.2l2.8 1.8"/>',
 lab:'<path d="M9.5 3.5h5M10.3 3.5v5.2L5.4 17.4a2.2 2.2 0 0 0 1.9 3.3h9.4a2.2 2.2 0 0 0 1.9-3.3l-4.9-8.7V3.5"/><path fill="none" d="M7.6 14.2h8.8"/>',
@@ -6558,5 +6561,23 @@ if((el>450&&!sk)||el>1800){h.className+=' vout';setTimeout(function(){h.classNam
 html.lite #bnav button,html.lite #bnav .nl{transition:none!important}
 </style>
 <style id="gx43css">#scrbr,#scrcl,[data-t=fvg],[data-t=auto],[data-t=snd],#bmb,#psb,#ofb,#flb{display:none!important}#kset,#drawer{z-index:7!important}#bnav button.on{flex:3.3!important}#bnav button.on .nl{max-width:104px!important;text-overflow:ellipsis}@media (max-width:360px){#bnav button.on{flex:3.5!important}#bnav button.on .nl{max-width:90px!important;font-size:11px!important;margin-left:4px!important}}</style>
+<style id="jhcss">
+/* Jharokha: the multi-chart app, opened full screen above Trend. It stays its own file and its own Chrome link. */
+#jhf{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:8990;background:#131726}#jhf[hidden]{display:none}
+</style>
+<script>
+(function(){try{
+if(window.parent!==window)return;
+var F=null;
+function vis(){try{F.contentWindow.dispatchEvent(new F.contentWindow.Event('jh-vis'))}catch(e){}}
+window.__jhOn=function(){return !!F&&!F.hidden};
+window.__jhOpen=function(){
+  if(!F){F=document.createElement('iframe');F.id='jhf';F.title='Jharokha charts';F.src='jharokha-app.html?in=trend&v='+Math.floor(Date.now()/300000);document.body.appendChild(F)}
+  else{F.hidden=false;vis()}
+  try{F.focus()}catch(e){}};
+window.__jhClose=function(){if(!F)return;F.hidden=true;vis();try{window.focus()}catch(e){}};
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#bnav [data-n="jh"]');if(!b)return;e.stopPropagation();e.preventDefault();try{navigator.vibrate&&navigator.vibrate(6)}catch(x){}window.__jhOpen()},true);
+}catch(e){}})();
+</script>
 </body>
 </html>
