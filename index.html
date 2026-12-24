@@ -3685,7 +3685,7 @@ function labRender(){
   h+=labRow('<b>All</b>',cl)+'</table></div>';
   h+='<div class="plc"><h4>Results by timeframe</h4><table><tr><th>TF</th><th>Trades</th><th>Win</th><th>Avg R</th><th>PF</th></tr>';
   var tfs={};cl.forEach(function(t){tfs[t.tf]=1});Object.keys(tfs).forEach(function(k){h+=labRow(esc(k),cl.filter(function(t){return t.tf===k}))});if(!cl.length)h+='<tr><td colspan="5" style="color:#7d8896">No closed trades yet.</td></tr>';h+='</table></div>';
-  h+=lcCard();h+=ccCard();h+=ghCard();
+  h+=lcCard();h+=rkCard();h+=ccCard();h+=ghCard();
   h+='<div class="plc"><h4>Open ('+op.length+')</h4>';
   if(!op.length)h+='<div style="color:#7d8896">None. New signals are picked up when the scan runs.</div>';
   else{h+='<table><tr><th>Coin</th><th>Side</th><th>Stars</th><th>Now</th></tr>';op.slice().reverse().slice(0,25).forEach(function(t){var risk=Math.abs(t.e-t.sl),r=(t.last-t.e)*t.dir/risk;h+='<tr><td>'+esc(t.coin)+' <small style="color:#7d8896">'+esc(t.tf)+'</small></td><td class="'+(t.dir>0?'u':'d')+'">'+(t.dir>0?'BUY':'SELL')+'</td><td>'+(t.stars>=6?'\u2605'+t.stars:t.stars+'\u2605')+'</td><td class="'+(r>=0?'u':'d')+'">'+(r>=0?'+':'')+r.toFixed(2)+'R</td></tr>'});h+='</table>'}
@@ -3804,6 +3804,7 @@ function lcCard(){
 function lcBind(){var b=$('lcgo');if(b)b.onclick=function(){lcRun()};
   var two=function(el,txt,f){if(el)el.onclick=function(){if(!this.dataset.s){this.dataset.s=1;this.textContent=txt;return}f()}};
   [].forEach.call(document.querySelectorAll('#lck .lcpr'),function(el){two(el,'Tap again: use it in the whole app',function(){primeOn(LC.res.rows[+el.dataset.i])})});two($('proff'),'Tap again to go back',primeOff);two($('ppoff'),'Tap again to turn it off',ppOff);two($('impr'),'Tap again: use it in the whole app',function(){var v=IM.w.v;primeOn({k:IM.ex.k,v:v,tf:'4h',old:IM.w.avg,neu:IM.ex.neu,c:IM.ex.c},lcKeep())});
+  var rm=$("rkdmore");if(rm)rm.onclick=function(){RKO=RKO?0:1;labRender()};
   var q0=$('imgo');if(q0)q0.onclick=function(){imRun()};
   var f=$('prfix');if(f)f.onclick=function(){lcPut(PRM.k);lcDraw()}}
 /* ===== Improve the rule: 64 fixed combinations compete on the older 70% of 20 coins. Only the single winner then sits one exam on candles and coins that were not used to choose it. ===== */
@@ -3832,7 +3833,7 @@ function imCard(){var g='color:#7d8896',h='<div style="border-top:1px solid #1c2
   h+='<div style="margin-top:6px">Best on older candles: <b>'+esc(imSay(r.w.v))+'</b><br><span style="'+g+'">'+r.w.c+' trades, '+r.w.win+'% win, </span>'+lcR(r.w.avg)+' <span style="'+g+'">each</span></div>';
   if(!r.ex)return h+'<div class="plv d" style="margin:10px 0">Even the best of 64 lost money on the older candles, so there was no exam. This kind of rule has no edge here.</div><button class="plb2" id="imgo">Try again</button></div>';
   var e=r.ex,p=e.k.filter(Boolean).length,N=['At least 200 exam trades ('+e.c+')','Profit on the newest 30%: '+(e.neu>=0?'+':'')+e.neu.toFixed(2)+'R','Profit on '+r.f+' fresh coins: '+(e.fr>=0?'+':'')+e.fr.toFixed(2)+'R','More than half of the coins in profit ('+e.pos+' of '+e.cs+')','Strong enough not to be luck'];
-  h+='<div class="plv '+(p===5?'u':'d')+'" style="margin:10px 0">'+(p===5?'It passed the exam. Next step is a paper test, not real money.':'It failed the exam: '+p+' of 5 checks. Being best in the past was luck, so there is no Prime button.')+'</div>'+N.map(function(x,i){return '<div class="'+(e.k[i]?'u':'d')+'">'+(e.k[i]?'\u2714 ':'\u2718 ')+esc(x)+'</div>'}).join('');
+  h+='<div class="plv '+(p===5?'u':'d')+'" style="margin:10px 0">'+(p===5?'It passed the exam. Next step is a paper test, not real money.':'Not proven: '+p+' of 5 checks passed. '+(e.avg>0?'The profit could still be luck, so there is no Prime button.':'It lost money in the exam, so there is no Prime button.'))+'</div>'+N.map(function(x,i){return '<div class="'+(e.k[i]?'u':'d')+'">'+(e.k[i]?'\u2714 ':'\u2718 ')+esc(x)+'</div>'}).join('');
   if(r.nowEx)h+='<div style="'+g+';margin-top:8px">Your rule now in the same exam: '+lcR(r.nowEx.avg)+' each. The new one: '+lcR(e.avg)+'.</div>';
   if(p===5)h+=prime()&&PRM.o&&JSON.stringify(PRM.o)===JSON.stringify(r.w.v.o)&&PRM.s===r.w.v.s&&PRM.b===r.w.v.b?'<div class="u" style="margin-top:8px">\u2605 Prime strategy now</div>':'<button class="plb2" id="impr">Make this the Prime strategy</button>';
   return h+'<button class="plb2" id="imgo">Run it again</button><div style="'+g+';margin-top:6px">Running it again on the same candles gives the same answer. Wait a few months for new candles, because repeating an exam until it passes only finds luck.</div></div>'}
@@ -3957,6 +3958,28 @@ function ghCard(){
   if(GHL.d)h+='<div style="'+g+';margin-top:4px">Level Watch: trades from '+GHL.d.days+' day'+(GHL.d.days===1?'':'s')+', '+GHL.d.open+' open'+(GHL.d.run?', last run '+when(GHL.d.run):'')+'.</div>';
   return h+'</div>';
 }
+/* Rocket Singh's desk: the notes and the live paper test that rocketlab.js writes on GitHub */
+var RKD={d:null,t:0},RKO=0;
+function rkOk(t){return t&&typeof t==='object'&&typeof t.c==='string'&&(t.d===1||t.d===-1)&&isFinite(t.t)&&t.e>0&&t.sl>0&&t.e!==t.sl&&(t.st==='open'||t.st==='closed'&&typeof t.R==='number'&&isFinite(t.R)&&isFinite(t.tx))}
+function rkLoad(){if(RKD.t&&Date.now()-RKD.t<(RKD.d?300000:90000))return;RKD.t=Date.now();
+  fetch('rocketlab.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():r.status===404?0:Promise.reject()}).then(function(j){RKD.d=j===0?0:j&&j.v===1&&j.start>0&&Array.isArray(j.coins)&&Array.isArray(j.tr)?j:false}).catch(function(){if(!RKD.d)RKD.d=false}).then(function(){if(LABMK==='crypto'&&!$('plab').hidden)labRender()})}
+function rkCard(){rkLoad();
+  var g='color:#7d8896',D=RKD.d,h='<div class="plc" id="rkdesk"><h4>Rocket Singh\'s desk</h4><div style="display:flex;gap:10px;align-items:center"><span style="flex:none;width:44px;height:44px;border-radius:50%;overflow:hidden">'+(window.__RSAV||'')+'</span><span style="'+g+'">Watches the improved rule on live prices with pretend money and writes notes. He never changes the rule.</span></div>';
+  if(D===null)return h+'<div style="'+g+';margin-top:8px">Loading\u2026</div></div>';
+  if(D===0)return h+'<div class="plv g" style="margin:10px 0 0">He has not started yet. He starts by himself within about 6 hours after his files are on GitHub.</div></div>';
+  if(!D)return h+'<div style="'+g+';margin-top:8px">His notes could not load. Check the internet, then open Paper Lab again.</div></div>';
+  var T=D.tr.filter(rkOk),cl=T.filter(function(t){return t.st==='closed'}),op=T.filter(function(t){return t.st==='open'}),q=labStat(cl),v=D.verdict||{k:'wait',x:'No closed trade yet.'},w=function(t){return new Date(t).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',hour12:false})};
+  h+='<div class="plv '+(v.k==='good'?'u':v.k==='bad'||v.k==='low'?'d':'g')+'" style="margin:10px 0">'+esc(v.x)+'</div>';
+  if(!(D.chk>0)||Date.now()-D.chk>324e5)h+='<div class="d" style="margin-bottom:8px">'+(D.chk>0?'His last look was '+esc(w(D.chk))+'. The job on GitHub may have stopped.':'He has the coin list but has not finished his first look yet.')+'</div>';
+  h+='<table><tr><th>Trades</th><th>Closed</th><th>Win</th><th>Avg R</th><th>PF</th></tr>'+labRow('All '+D.coins.length+' coins',cl)+labRow('Only the exam coins',cl.filter(function(t){return t.ex===1}))+labRow('Rocket agreed',cl.filter(function(t){return t.rk&&t.rk.k==='for'}))+labRow('Rocket did not',cl.filter(function(t){return t.rk&&(t.rk.k==='against'||t.rk.k==='unsure')}))+'</table>';
+  h+='<div style="'+g+';margin-top:6px">In the exam this rule made +0.14R each. First look at 100 closed trades, final answer at 300.</div>';
+  var dy=(Array.isArray(D.days)?D.days:[]).filter(function(x){return x&&/^\d{4}-\d\d-\d\d$/.test(x.d)&&isFinite(x.n)&&typeof x.r==='number'}).slice(RKO?-14:-3).reverse();
+  if(dy.length)h+='<div style="margin-top:12px"><b>Daily report</b></div><table><tr><th>Day</th><th>Closed</th><th>Result</th><th>BTC trend</th></tr>'+dy.map(function(x){return '<tr><td>'+new Date(x.d+'T12:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short'})+'</td><td>'+(+x.n)+'</td><td class="'+(x.r>0?'u':x.r<0?'d':'')+'">'+(x.n?(x.r>=0?'+':'')+x.r.toFixed(2)+'R':'-')+'</td><td>'+(x.btc>0?'Rising':x.btc<0?'Falling':'-')+'</td></tr>'}).join('')+'</table>';
+  (Array.isArray(D.watch)?D.watch:[]).slice(0,4).forEach(function(x){h+='<div style="margin-top:8px">'+esc(String(x))+'</div>'});
+  if(op.length){h+='<div style="margin-top:12px"><b>Open now ('+op.length+')</b></div><table><tr><th>Coin</th><th>Side</th><th>Stop</th><th>Now</th></tr>';op.sort(function(a,b){return b.t-a.t}).slice(0,RKO?80:5).forEach(function(t){var r=t.last>0?(t.last-t.e)*t.d/Math.abs(t.e-t.sl):0;h+='<tr><td>'+esc(t.c)+'</td><td class="'+(t.d>0?'u':'d')+'">'+(t.d>0?'BUY':'SELL')+'</td><td>'+esc(String(+(t.s>0?t.s:t.sl).toPrecision(5)))+(t.be===1?' <small style="'+g+'">safe</small>':'')+'</td><td class="'+(r>=0?'u':'d')+'">'+(r>=0?'+':'')+r.toFixed(2)+'R</td></tr>'});h+='</table>'}
+  if(cl.length){h+='<div style="margin-top:12px"><b>His notes</b></div>';cl.sort(function(a,b){return b.tx-a.tx}).slice(0,RKO?40:3).forEach(function(t){h+='<div style="border-top:1px solid #1c2430;margin-top:8px;padding-top:8px"><b>'+esc(t.c)+'</b> <span class="'+(t.d>0?'u':'d')+'">'+(t.d>0?'BUY':'SELL')+'</span> <b class="'+(t.R>0?'u':'d')+'">'+(t.R>=0?'+':'')+t.R.toFixed(2)+'R</b> <small style="'+g+'">'+esc(w(t.tx))+'</small><div style="'+g+';margin-top:2px">'+esc(String(t.note||''))+'</div></div>'})}
+  if(cl.length>3||op.length>5||(D.days||[]).length>3)h+='<button class="plb2" id="rkdmore">'+(RKO?'Show less':'Show all')+'</button>';
+  return h+'<div style="'+g+';margin-top:8px">Started '+esc(w(D.start))+(D.chk>0?', last look '+esc(w(D.chk)):'')+'. 4h candles, 0.3% costs. A trade is booked when its candle closes.'+(D.fail&&D.fail.length?' Could not read this time: '+esc(D.fail.slice(0,5).join(', '))+'.':'')+(D.gone&&D.gone.length?' Left Binance: '+esc(D.gone.join(', '))+'.':'')+'</div></div>'}
 function ccCard(){ccLoad();return cloudCard('Cloud Lab (24/7, Crypto)',CCL,null,'4h signals, 3 stars and above, fee and slippage 0.3% included.')}
 /* ===== Performance: one record of every closed paper trade (App Lab + Cloud Lab) ===== */
 var PF={src:'all',mk:'all',tf:'all',sym:'',out:'all',from:'',to:''};
@@ -6197,7 +6220,7 @@ SEC.forEach(function(s){html+='<div class="gt-t">'+s[0]+'</div><div class="gt-c"
   var k=rows.length;rows.push(r);
   html+='<button class="gt-r" type="button" data-k="'+k+'"><span class="gt-i">'+ico(r[1])+'</span><span class="gt-x2"><b>'+r[2]+'</b><small>'+r[3]+'</small></span>'+
    (r[4]==='sw'||r[4]==='sw2'||r[4]==='swls'?'<span class="gt-sw"></span>':r[4]==='val'?'<span class="gt-v"></span>':'<span class="gt-go">'+ico('chev')+'</span>')+'</button>'});html+='</div>'});
-html+='<div class="gt-f">Build gx69<br>'+(window.__bootLine?window.__bootLine():'')+'Trend is a research tool. Paper-test only, not financial advice.<br>No real money until the Lab shows proof.</div></div>';
+html+='<div class="gt-f">Build gx70<br>'+(window.__bootLine?window.__bootLine():'')+'Trend is a research tool. Paper-test only, not financial advice.<br>No real money until the Lab shows proof.</div></div>';
 P.innerHTML=html;document.body.appendChild(P);
 var DP2=null;window.addEventListener('beforeinstallprompt',function(e){DP2=e});window.addEventListener('appinstalled',function(){DP2=null;try{sync()}catch(x){}});
 function attOff(){try{return JSON.parse(localStorage.getItem('cofr-att-off'))===true}catch(e){return false}}
