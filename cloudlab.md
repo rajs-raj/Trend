@@ -20,8 +20,8 @@ Only 3 closed trades. Too few to conclude anything. Need 30+, better 100+.
 |---|---|---|---|
 | TLM | SELL | 3 | +0.00R |
 | RVN | SELL | 4 | +0.00R |
-| KAITO | SELL | 3 | -0.04R |
-| DASH | SELL | 3 | -0.22R |
+| KAITO | SELL | 3 | -0.05R |
+| DASH | SELL | 3 | -0.24R |
 | MEME | SELL | 3 | -0.32R |
 
 ## Closed (latest 30)
