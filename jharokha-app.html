@@ -93,6 +93,7 @@ textarea.in{height:150px;padding:10px;font-size:13px;resize:none;word-break:brea
 .gap th+th,.gap td+td{padding-left:14px;white-space:nowrap}
 .rul td:first-child{width:52px;white-space:nowrap}.wrap .sh>*:first-child{white-space:normal;overflow:visible;font-size:17px;line-height:1.3}
 .four4 button{min-width:0;padding:0 4px;font-size:13.5px}.lvl.two{grid-template-columns:repeat(2,1fr)}.snh{margin:4px 0 8px;font-size:15px}
+.hb{margin-left:-8px;margin-right:-4px;flex:none}
 </style></head><body><div id="app">
 <main class="view" id="v-charts"><header class="bar" id="cbar"><h1>Jharokha</h1><div class="seg" id="lay" role="group" aria-label="Charts on screen"></div><button class="ib" id="add" aria-label="Add chart"></button></header><div id="grid"></div><div id="pager"></div></main>
 <main class="view" id="v-scan"><header class="bar" style="padding-left:14px"><h1>Scanner</h1><div class="seg" id="sctf" role="group" aria-label="Timeframe"></div><button class="ib" id="scre" aria-label="Scan again"></button></header><div class="scroll"><div class="col" id="scan"></div></div></main>
@@ -409,6 +410,8 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clone=x=>JSON.parse(JSON.stringify(x)),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const P={re:'<path d="M20 11a8 8 0 0 0-14.3-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14.3 4L20 15M20 20v-5h-5"/>',scan:'<path d="M12 12l5.5-5.5M20 12a8 8 0 1 1-8-8M16 12a4 4 0 1 1-4-4"/><circle cx="12" cy="12" r=".8"/>',vp:'<path d="M20 4v16M20 6h-6M20 10H7M20 14H4M20 18h-8"/>',live:'<path d="M3 13h4l3-8 4 14 3-6h4"/>',size:'<path d="M12 4v16M6 20h12M5 8h14M5 8l-2.5 6h5zM19 8l-2.5 6h5z"/>',charts:'<path d="M7 4v3M7 15v4M17 3v5M17 16v4"/><rect x="4.5" y="7" width="5" height="8" rx="1"/><rect x="14.5" y="8" width="5" height="8" rx="1"/>',strat:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',test:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"/>',plus:'<path d="M12 5v14M5 12h14"/>',more:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',l:'<path d="M15 5l-7 7 7 7"/>',r:'<path d="M9 5l7 7-7 7"/>',end:'<path d="M5 6l6 6-6 6M12 6l6 6-6 6"/>',full:'<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>',min:'<path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/>',ok:'<path d="M5 12.5l4.5 4.5L19 7"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',coin:'<circle cx="12" cy="12" r="8.5"/><path d="M9 12h6M12 9v6"/>',del:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',l1:'<rect x="4" y="4" width="16" height="16" rx="2"/>',l2:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16"/>',l4:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/>',all:'<rect x="4" y="4" width="11" height="11" rx="2"/><path d="M19 9v10H9"/>',fit:'<path d="M12 4v16M8 8l4-4 4 4M8 16l4 4 4-4"/>'};
+/* inside the Trend app this page runs in a frame, which can be hidden while Trend itself is on screen */
+const HOST=(()=>{try{return window.parent!==window&&/[?&]in=trend\b/.test(location.search)?window.frameElement:null}catch(e){return null}})(),away=()=>document.hidden||!!(HOST&&HOST.hidden);
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
 const TF={'1m':6e4,'3m':18e4,'5m':3e5,'15m':9e5,'30m':18e5,'1h':36e5,'2h':72e5,'4h':144e5,'6h':216e5,'8h':288e5,'12h':432e5,'1d':864e5,'3d':2592e5,'1w':6048e5,'1M':26784e5};
 const tfn=t=>/[dw]$/.test(t)?t.toUpperCase():t;
@@ -465,17 +468,17 @@ const Hub=(()=>{const M=new Map();let ws=null,live=new Set(),id=1,retry=0,rt=nul
  const want=()=>new Set([...M.values()].filter(e=>e.subs.size).map(e=>e.key));
  function plan(){clearTimeout(sync);sync=setTimeout(doSync,250)}
  function send(method,a){if(a.length)ws.send(JSON.stringify({method,params:a.map(stream),id:id++}))}
- function doSync(){const w=want();if(document.hidden||!w.size)return;if(!ws)return open();if(ws.readyState!==1)return;
+ function doSync(){const w=want();if(away()||!w.size)return;if(!ws)return open();if(ws.readyState!==1)return;
   send('UNSUBSCRIBE',[...live].filter(x=>!w.has(x)));send('SUBSCRIBE',[...w].filter(x=>!live.has(x)));live=w}
  function open(){clearTimeout(rt);let s;try{s=new WebSocket(WS)}catch(e){return}ws=s;live=new Set();
   s.onopen=()=>{if(s!==ws)return;retry=0;doSync()};
   s.onmessage=m=>{if(s!==ws)return;let d;try{d=JSON.parse(m.data)}catch(e){return}d=d.data||d;if(d.e!=='kline')return;const q=d.k,e=M.get(k(d.s||q.s,q.i));if(!e||!e.bars.length)return;
    const last=e.bars[e.bars.length-1];if(q.t>last.t&&e.tf!=='1M'&&q.t-last.t>TF[e.tf]*1.5){tail(e);return}
    merge(e,{t:q.t,o:+q.o,h:+q.h,l:+q.l,c:+q.c,v:+q.v});e.at=e.ok=Date.now();e.err=null;tell(e)};
-  s.onclose=()=>{if(s!==ws)return;ws=null;if(!document.hidden)rt=setTimeout(open,Math.min(30000,1000*2**retry++))};s.onerror=()=>{try{s.close()}catch(e){}}}
+  s.onclose=()=>{if(s!==ws)return;ws=null;if(!away())rt=setTimeout(open,Math.min(30000,1000*2**retry++))};s.onerror=()=>{try{s.close()}catch(e){}}}
  /* safety net: if the live feed goes quiet, ask for the newest candles directly */
- setInterval(()=>{if(document.hidden)return;for(const e of M.values())if(e.subs.size&&!e.busy){if(!e.bars.length){if(e.err&&Date.now()-(e.tryAt||0)>15000){e.tryAt=Date.now();first(e)}}else if(Date.now()-e.at>12000)tail(e)}},4000);
- document.addEventListener('visibilitychange',()=>{if(document.hidden){const s=ws;ws=null;clearTimeout(rt);if(s)s.close()}else{for(const e of M.values())if(e.subs.size)e.bars.length?tail(e):first(e);retry=0;plan()}});
+ setInterval(()=>{if(away())return;for(const e of M.values())if(e.subs.size&&!e.busy){if(!e.bars.length){if(e.err&&Date.now()-(e.tryAt||0)>15000){e.tryAt=Date.now();first(e)}}else if(Date.now()-e.at>12000)tail(e)}},4000);
+ for(const[o,v]of[[document,'visibilitychange'],[window,'jh-vis']])o.addEventListener(v,()=>{if(away()){const s=ws;ws=null;clearTimeout(rt);if(s)s.close()}else{for(const e of M.values())if(e.subs.size)e.bars.length?tail(e):first(e);retry=0;plan()}});
  return{use,drop,first,older}})();
 
 /* ---- chart tile ---- */
@@ -818,7 +821,7 @@ async function update(t){const L=LS[t.id]||(LS[t.id]={});if(L.busy)return;L.busy
    const V=Eng.run(cx,t.s,{...op,from:a2});L.open=V.open;L.last=B[B.length-1].c;L.closing=V.trades[V.trades.length-1]||null;L.at=Date.now();break}
   save()}catch(e){L.err=e.message}finally{L.busy=false;drawLive()}}
 async function updateAll(){updatePlan();updateScl();for(const t of[...S.live])await update(t)}
-setInterval(()=>{if(tab==='live'&&!document.hidden&&!stack.length)updateAll()},45000);
+setInterval(()=>{if(tab==='live'&&!away()&&!stack.length)updateAll()},45000);
 const ago=t=>{const m=Math.floor((Date.now()-t)/6e4);return m<60?m+' min':m<2880?Math.floor(m/60)+' hours':Math.floor(m/1440)+' days'};
 function liveStats(T){let e=1,p=1,dd=0,w=0;for(const t of T){e*=1+t.r;p=Math.max(p,e);dd=Math.max(dd,1-e/p);if(t.r>0)w++}return{n:T.length,net:e-1,dd,win:T.length?w/T.length:NaN}}
 function drawLive(){if(tab!=='live')return;const el=$('#lives');if(!S.live.length){el.innerHTML=planCard()+sclCard()+'<h2>Test one strategy</h2><p>Test a strategy on live prices without money. Only trades after you start are counted, so luck from the past cannot help it.</p><p class="note">Open a chart, press the three dots, then Start a live test. You can close the app. It catches up when you open it again.</p>'+backup();return}
@@ -943,7 +946,7 @@ async function snScan(quiet){const my=++SS.job;Object.assign(SS,{busy:true,quiet
   await Promise.all([one(),one(),one(),one()]);if(my!==SS.job)return;if(stop)throw stop;if(!out['p-sn1'].length)throw Error('No coin could be scanned. Try again in a minute.');SS.rows=out;SS.at=at;SS.err=null}
  catch(e){if(my===SS.job)SS.err=e.message}finally{if(my===SS.job){SS.busy=false;SS.quiet=false;drawScan()}}}
 /* a new look shortly after each 5m candle closes, only while this page is open */
-setInterval(()=>{const n=Date.now();if(tab==='scan'&&isSn(SC.rule)&&SC.view!=='long'&&!document.hidden&&!stack.length&&SS.rows&&!SS.busy&&n-SS.try>6e4&&Math.floor((n-6e3)/3e5)>Math.floor(SS.at/3e5))snScan(true)},4000);
+setInterval(()=>{const n=Date.now();if(tab==='scan'&&isSn(SC.rule)&&SC.view!=='long'&&!away()&&!stack.length&&SS.rows&&!SS.busy&&n-SS.try>6e4&&Math.floor((n-6e3)/3e5)>Math.floor(SS.at/3e5))snScan(true)},4000);
 const SFR=9e5,agoT=t=>age({t});
 function snCard(x){const o=x.open,D=x.dir,P=x.past.at(-1),pos=v=>Math.max(0,Math.min(100,(v+1)/3*100)),dt=(n,d)=>`<span class="${d>0?'u':d<0?'d':''}">${n} ${DIRW(d)}</span>`;
  let mid='';if(o){const p=pos(o.x),e=100/3;mid=`<div class="sgn"><b class="${o.d>0?'up':'dn'}">${o.d>0?'Buy':'Sell'} signal</b><span class="mu">${agoT(o.t)}</span><span class="${cls(o.x)}">${o.x>=0?'+':'−'}${Math.abs(o.x).toFixed(1)}R now</span></div>
@@ -981,6 +984,7 @@ $('#v-test').addEventListener('click',e=>{const b=e.target.closest('[data-b]');i
  else if(k==='live'&&bt)startLive(bt.s,bt.b.sym,bt.b.tf);else if(k==='chart'&&bt){S.charts.push({id:uid(),sym:bt.b.sym,tf:bt.b.tf,strat:strat(bt.b.strat)?bt.b.strat:null});S.page=pages()-1;save();show('charts');charts()}});
 $('#v-test').addEventListener('input',e=>{const k=e.target.dataset.n;if(k){S.bt[k]=e.target.value===''?NaN:+e.target.value;if(S.bt[k]===S.bt[k])save()}});
 let rz,ww=innerWidth>innerHeight;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{const w=innerWidth>innerHeight;if(w!==ww&&!stack.length){ww=w;charts()}drawEq();ltChart()},120)});
+if(HOST){$$('.view>.bar').forEach(b=>{const x=document.createElement('button');x.className='ib hb';x.setAttribute('aria-label','Back to Trend');x.innerHTML=ic('l');x.onclick=()=>{try{window.parent.__jhClose()}catch(e){}};b.prepend(x)});addEventListener('jh-vis',()=>{if(!away())show(tab)})}
 show('charts');charts();requestAnimationFrame(loop);loadSyms().catch(()=>{});
 })();
 </script></body></html>
