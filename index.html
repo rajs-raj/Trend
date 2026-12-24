@@ -3170,14 +3170,13 @@ function labRender(){
   if(cl.length<30){v='Only '+cl.length+' closed trade'+(cl.length===1?'':'s')+'. Too few to conclude anything. Need 30+, better 100+.';vc='g'}
   else if(o.pf>=1.15&&o.avg>0){v='Positive so far (PF '+o.pf.toFixed(2)+', avg '+o.avg.toFixed(2)+'R). Keep testing before any real money.';vc='u'}
   else{v='NOT proven (PF '+o.pf.toFixed(2)+', avg '+o.avg.toFixed(2)+'R). Do not trade real money on this.';vc='d'}
-  var h='<div class="plv '+vc+'">'+esc(v)+'</div>';h+=ccCard();h+=btaHTML();h+=corrCard(LAB.tr);h+=btcCard(cl);
-  h+='<div class="plc"><h4>What gets logged</h4><div class="plf"><select id="plmin">'+[1,2,3,4,5,6,7].map(function(n){return '<option value="'+n+'"'+(LAB.cfg.min===n?' selected':'')+'>'+n+'\u2605 and above</option>'}).join('')+'</select><select id="pltf"><option value="all"'+(LAB.cfg.tf==='all'?' selected':'')+'>All timeframes</option><option value="4h"'+(LAB.cfg.tf==='4h'?' selected':'')+'>4h only</option>'+['1h','15m','5m'].map(function(t){return '<option value="'+t+'"'+(LAB.cfg.tf===t?' selected':'')+'>'+t+' only</option>'}).join('')+'</select></div>'+
-   '<div style="color:#7d8896;margin-top:6px">Each new fresh signal is entered at the current price with its own SL and first target. Closes fully at SL or target (SL first if both hit in one 15m candle). Fees and slippage 0.3% are included. 5m and 15m signals are logged too, but the 0.3% cost is large next to their small stops, so expect weaker results there. Max '+LABMAX+' open. Works only while you open the app; open it often.</div></div>';
+  var h='<div class="plv '+vc+'">'+esc(v)+'</div>';
   h+='<div class="plc"><h4>Results by stars (closed trades)</h4><table><tr><th>Stars</th><th>Trades</th><th>Win</th><th>Avg R</th><th>PF</th></tr>';
   [7,6,5,4,3,2,1].forEach(function(n){var a=cl.filter(function(t){return t.stars===n});if(a.length)h+=labRow(n>=6?'\u2605'+n:n+'\u2605',a)});
   h+=labRow('<b>All</b>',cl)+'</table></div>';
   h+='<div class="plc"><h4>Results by timeframe</h4><table><tr><th>TF</th><th>Trades</th><th>Win</th><th>Avg R</th><th>PF</th></tr>';
   var tfs={};cl.forEach(function(t){tfs[t.tf]=1});Object.keys(tfs).forEach(function(k){h+=labRow(esc(k),cl.filter(function(t){return t.tf===k}))});if(!cl.length)h+='<tr><td colspan="5" style="color:#7d8896">No closed trades yet.</td></tr>';h+='</table></div>';
+  h+=ccCard();h+=ghCard();
   h+='<div class="plc"><h4>Open ('+op.length+')</h4>';
   if(!op.length)h+='<div style="color:#7d8896">None. New signals are picked up when the scan runs.</div>';
   else{h+='<table><tr><th>Coin</th><th>Side</th><th>Stars</th><th>Now</th></tr>';op.slice().reverse().slice(0,25).forEach(function(t){var risk=Math.abs(t.e-t.sl),r=(t.last-t.e)*t.dir/risk;h+='<tr><td>'+esc(t.coin)+' <small style="color:#7d8896">'+esc(t.tf)+'</small></td><td class="'+(t.dir>0?'u':'d')+'">'+(t.dir>0?'BUY':'SELL')+'</td><td>'+(t.stars>=6?'\u2605'+t.stars:t.stars+'\u2605')+'</td><td class="'+(r>=0?'u':'d')+'">'+(r>=0?'+':'')+r.toFixed(2)+'R</td></tr>'});h+='</table>'}
@@ -3185,7 +3184,10 @@ function labRender(){
   h+='<div class="plc"><h4>Closed (latest 20)</h4>';
   if(!cl.length)h+='<div style="color:#7d8896">None yet.</div>';
   else{h+='<table><tr><th>Coin</th><th>Side</th><th>Stars</th><th>Result</th></tr>';cl.slice().reverse().slice(0,20).forEach(function(t){h+='<tr><td>'+esc(t.coin)+' <small style="color:#7d8896">'+esc(t.tf)+'</small></td><td class="'+(t.dir>0?'u':'d')+'">'+(t.dir>0?'BUY':'SELL')+'</td><td>'+(t.stars>=6?'\u2605'+t.stars:t.stars+'\u2605')+'</td><td class="'+(t.R>=0?'u':'d')+'">'+(t.R>=0?'+':'')+t.R.toFixed(2)+'R <small>'+esc(t.why)+'</small></td></tr>'});h+='</table>'}
-  h+='</div><button class="plb2" id="plclr">Clear all Lab trades</button>';
+  h+='</div>';h+=btaHTML();h+=corrCard(LAB.tr);h+=btcCard(cl);
+  h+='<div class="plc"><h4>What gets logged</h4><div class="plf"><select id="plmin">'+[1,2,3,4,5,6,7].map(function(n){return '<option value="'+n+'"'+(LAB.cfg.min===n?' selected':'')+'>'+n+'\u2605 and above</option>'}).join('')+'</select><select id="pltf"><option value="all"'+(LAB.cfg.tf==='all'?' selected':'')+'>All timeframes</option><option value="4h"'+(LAB.cfg.tf==='4h'?' selected':'')+'>4h only</option>'+['1h','15m','5m'].map(function(t){return '<option value="'+t+'"'+(LAB.cfg.tf===t?' selected':'')+'>'+t+' only</option>'}).join('')+'</select></div>'+
+   '<div style="color:#7d8896;margin-top:6px">Each new fresh signal is entered at the current price with its own SL and first target. Closes fully at SL or target (SL first if both hit in one 15m candle). Fees and slippage 0.3% are included. 5m and 15m signals are logged too, but the 0.3% cost is large next to their small stops, so expect weaker results there. Max '+LABMAX+' open. Works only while you open the app; open it often.</div></div>';
+  h+='<button class="plb2" id="plclr">Clear all Lab trades</button>';
   el.innerHTML=h;
   $('plsub').textContent=LAB.chk?'Checked '+new Date(LAB.chk).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:false}):'Not checked yet';
   $('plmin').onchange=function(){LAB.cfg.min=+this.value;labSave()};$('pltf').onchange=function(){LAB.cfg.tf=this.value;labSave()};
@@ -3282,7 +3284,7 @@ function cloudCard(title,O,mk,note){
   if(!O.d)return h+'<div style="color:#7d8896">Not available yet. The first run on GitHub has to finish and publish its file (a few minutes after a run).</div></div>';
   var A=O.d.tr.filter(function(t){return t&&typeof t==='object'&&(!mk||t.mk===mk)&&(t.st!=='closed'||(typeof t.R==='number'&&isFinite(t.R)))}),
     cl=A.filter(function(t){return t.st==='closed'}),op=A.filter(function(t){return t.st==='open'}),q=labStat(cl),fv=fxVerdict(cl),st=O.d.status||{};
-  h+='<div style="color:#7d8896;margin-bottom:6px">Runs on GitHub every 15 to 30 minutes, day and night. Collects trades even when this app is closed. '+esc(note||'')+'</div>';
+  h+='<div style="color:#7d8896;margin-bottom:6px">Runs on GitHub day and night, even when this app is closed. '+(mk?'GitHub usually starts this one every 5 to 8 hours, not every half hour, so it can be late. ':'Checked about every 5 minutes. ')+esc(note||'')+'</div>';
   h+='<div class="plv '+fv.c+'" style="font-size:12.5px">'+esc(mk==='stock'?fv.v:fv.v.replace(', and many trades are related (stocks move together)',''))+'</div>';
   h+='<table><tr><th>Closed</th><th>Win</th><th>Avg R</th><th>PF</th><th>Open</th></tr><tr><td>'+q.n+'</td><td>'+(q.n?q.win+'%':'-')+'</td><td class="'+(q.avg>0?'u':q.avg<0?'d':'')+'">'+(q.n?(q.avg>=0?'+':'')+q.avg.toFixed(2):'-')+'</td><td>'+(q.n?(q.pf>=99?'inf':q.pf.toFixed(2)):'-')+'</td><td>'+op.length+'</td></tr></table>';
   var ck=O.d.chk?new Date(O.d.chk).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',hour12:false}):'';
@@ -3291,6 +3293,25 @@ function cloudCard(title,O,mk,note){
   return h+'</div>';
 }
 function cfxCard(mk){cfxLoad();return cloudCard('Cloud Lab (24/7, '+(mk==='forex'?'Forex and commodities':'Stocks and ETFs')+')',CFX,mk,'Data from Yahoo Finance. Stocks trade only in market hours, so signals come only then.')}
+var GHF={d:null,t:0},GHL={d:null,t:0};
+function ghGet(url,O,pick){if(O.t&&Date.now()-O.t<(O.d?600000:90000))return;O.t=Date.now();
+  fetch(url+'?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){O.d=j?pick(j):false},function(){if(!O.d)O.d=false}).catch(function(){O.d=false}).then(function(){if(LABMK==='crypto'&&!$('plab').hidden)labRender()})}
+function ghStat(R){var n=0,w=0,s=0,gp=0,gl=0;R.forEach(function(r){if(typeof r!=='number'||!isFinite(r))return;n++;s+=r;if(r>0){w++;gp+=r}else gl-=r});return {n:n,win:n?Math.round(100*w/n):0,avg:n?s/n:0,pf:gl>0?gp/gl:(gp>0?99:0)}}
+function ghCard(){
+  ghGet('forward.json',GHF,function(j){var L=Object.keys(j.trades||{}).map(function(k){return j.trades[k]}).filter(function(t){return t&&typeof t.r==='number'}),o={},last=0;L.forEach(function(t){(o[t.n]=o[t.n]||[]).push(t.r);if(t.et>last)last=t.et});return {start:j.start,last:last,rows:Object.keys(o).sort().map(function(n){return [String(n),ghStat(o[n])]})}});
+  ghGet('levels.json',GHL,function(j){var A=(j.tr||[]).filter(function(t){return t&&t.st==='closed'&&typeof t.R==='number'}),d={};A.forEach(function(t){d[new Date(t.t0).toISOString().slice(0,10)]=1});return {st:ghStat(A.map(function(t){return t.R})),days:Object.keys(d).length,open:(j.tr||[]).filter(function(t){return t&&t.st==='open'}).length,run:j.status&&j.status.t}});
+  function when(t){return new Date(t).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',hour12:false})}
+  function row(n,q){return '<tr><td>'+esc(n)+'</td><td>'+q.n+'</td><td>'+(q.n?q.win+'%':'-')+'</td><td class="'+(q.avg>0?'u':q.avg<0?'d':'')+'">'+(q.n?(q.avg>=0?'+':'')+q.avg.toFixed(2):'-')+'</td><td>'+(q.n?(q.pf>=99?'inf':q.pf.toFixed(2)):'-')+'</td></tr>'}
+  var g='color:#7d8896',h='<div class="plc" id="ghc"><h4>GitHub tests (Crypto)</h4><div style="'+g+';margin-bottom:6px">Paper tests that run on GitHub, with fees included. They are separate from the trades of this phone.</div>',rows='';
+  if(GHF.d)GHF.d.rows.forEach(function(x){rows+=row(x[0],x[1])});
+  if(GHL.d)rows+=row('Level Watch',GHL.d.st);
+  if(rows)h+='<table><tr><th>Test</th><th>Closed</th><th>Win</th><th>Avg R</th><th>PF</th></tr>'+rows+'</table>';
+  else h+='<div style="'+g+'">'+(GHF.d===null||GHL.d===null?'Loading\u2026':'Could not load. Check the internet, then open Paper Lab again.')+'</div>';
+  if(rows&&(GHF.d===false||GHL.d===false))h+='<div style="'+g+';margin-top:6px">'+(GHF.d===false?'Forward test':'Level Watch')+' could not load right now.</div>';
+  if(GHF.d&&GHF.d.start)h+='<div style="'+g+';margin-top:6px">S3 and S4 are the Forward test, running since '+when(GHF.d.start)+'.</div>';
+  if(GHL.d)h+='<div style="'+g+';margin-top:4px">Level Watch: trades from '+GHL.d.days+' day'+(GHL.d.days===1?'':'s')+', '+GHL.d.open+' open'+(GHL.d.run?', last run '+when(GHL.d.run):'')+'.</div>';
+  return h+'</div>';
+}
 function ccCard(){ccLoad();return cloudCard('Cloud Lab (24/7, Crypto)',CCL,null,'4h signals, 3 stars and above, fee and slippage 0.3% included.')}
 /* ===== Performance: one record of every closed paper trade (App Lab + Cloud Lab) ===== */
 var PF={src:'all',mk:'all',tf:'all',sym:'',out:'all',from:'',to:''};
@@ -3531,7 +3552,14 @@ cv.addEventListener('pointerup',function(e){var p=pt(e),now=Date.now();if(panMov
 setInterval(function(){var pe=document.querySelector('.pnl');if(pe)pe.style.display=(S.pos||ACC.closed)?'':'none'},500);
 cv.style.cursor='crosshair';
 
-try{cv.addEventListener('contextlost',function(e){e.preventDefault()});cv.addEventListener('contextrestored',function(){try{resize()}catch(e){}})}catch(e){}
+/* If the phone drops the chart's drawing memory, Chrome brings it back by itself. Never call preventDefault() on contextlost: for 2D canvases that forbids the recovery and leaves a white chart. After recovery the canvas is blank, so draw everything again. */
+var _crt=0;function chartRedraw(){clearTimeout(_crt);_crt=setTimeout(function(){
+  try{resize()}catch(e){}
+  try{TV.key='';TV.sig='';FVD.k='';OF._shown=null;PS.sh=null;PS._d=null}catch(e){}
+  try{if(TV.ok&&TV.chart){TV.chart.applyOptions({layout:{fontSize:Math.round(13*FSZ)+1}});TV.chart.applyOptions({layout:{fontSize:Math.round(13*FSZ)}})}}catch(e){}
+  try{window.dispatchEvent(new Event('resize'))}catch(e){}
+},60)}
+try{document.addEventListener('contextrestored',chartRedraw,true)}catch(e){}
 if(window.ResizeObserver)new ResizeObserver(resize).observe(stage);else window.addEventListener('resize',resize);
 
 /* ---------- start ---------- */
@@ -6137,8 +6165,8 @@ $('lkp').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();go()}};
 $('lks').onclick=function(){if(mode==='set'&&!rd(K)){hide()}else hide()};
 var fc=false;
 $('lkf').onclick=function(){
-  if(!fc){fc=true;$('lkf').textContent='Really? All app data on this phone (paper trades, AI key) will be erased. Tap again to confirm';setTimeout(function(){fc=false;$('lkf').textContent='Forgot password?'},6000);return}
-  try{localStorage.clear()}catch(e){}try{sessionStorage.clear()}catch(e){}location.reload();
+  if(!fc){fc=true;$('lkf').textContent='Really? All Trend data on this phone (paper trades, AI key) will be erased. Jharokha data stays. Tap again to confirm';setTimeout(function(){fc=false;$('lkf').textContent='Forgot password?'},6000);return}
+  var jk=null;try{jk=localStorage.getItem('jharokha1')}catch(e){}try{localStorage.clear()}catch(e){}try{if(jk!==null)localStorage.setItem('jharokha1',jk)}catch(e){}try{sessionStorage.clear()}catch(e){}location.reload();
 };
 $('lkmg').onclick=function(e){var b=e.target.closest('button[data-a]');if(!b)return;var a=b.dataset.a;if(a==='close')hide();else if(a==='lock')show('unlock');else show(a)};
 document.addEventListener('visibilitychange',function(){
@@ -6237,7 +6265,7 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;letter
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <style id="ui2">@keyframes fu{from{text-shadow:0 0 14px rgba(38,214,140,.9)}to{text-shadow:0 0 0 transparent}}@keyframes fd{from{text-shadow:0 0 14px rgba(255,90,100,.9)}to{text-shadow:0 0 0 transparent}}#px.fu{animation:fu .5s ease-out}#px.fd{animation:fd .5s ease-out}#offb{position:fixed;left:0;right:0;top:0;z-index:9000;background:#b3261e;color:#fff;text-align:center;font:600 12px system-ui;padding:5px;transform:translateY(-100%);transition:transform .25s}#offb.on{transform:none}@media(prefers-reduced-motion:reduce){#px.fu,#px.fd{animation:none}}</style><div id="offb">No internet · showing old data</div><script>(function(){var b=document.getElementById('offb');function u(){b.classList.toggle('on',!navigator.onLine)}addEventListener('online',u);addEventListener('offline',u);u()})()</script>
-<style id="stab">.top .sym{flex:0 0 auto;white-space:nowrap;flex-wrap:nowrap;height:34px;overflow:hidden;align-items:center}.top #coinbtn{white-space:nowrap;flex:0 0 auto}.top #tfl{flex:0 1 auto;min-width:0}.top .sym #tfl{display:inline-block;max-width:30vw;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}.top .px{white-space:nowrap;flex:0 0 auto;min-width:92px}.top #conn{white-space:nowrap;flex:0 1 auto;max-width:36vw;overflow:hidden;text-overflow:ellipsis}.top #tog{flex:1 0 100%;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.top #tog::-webkit-scrollbar{display:none}.top #tog .btn{flex:0 0 auto}.top .grow{display:none}</style>
+<style id="stab">.top .sym{flex:0 0 auto;white-space:nowrap;flex-wrap:nowrap;height:40px;overflow:hidden;align-items:center}.top .tfs{scrollbar-width:none}.top .tfs::-webkit-scrollbar{display:none}.top #coinbtn{white-space:nowrap;flex:0 0 auto}.top #tfl{flex:0 1 auto;min-width:0}.top .sym #tfl{display:inline-block;max-width:30vw;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}.top .px{white-space:nowrap;flex:0 0 auto;min-width:92px}.top #conn{white-space:nowrap;flex:0 1 auto;max-width:36vw;overflow:hidden;text-overflow:ellipsis}.top #tog{flex:1 0 100%;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.top #tog::-webkit-scrollbar{display:none}.top #tog .btn{flex:0 0 auto}.top .grow{display:none}</style>
 <div id="sgc" role="dialog" aria-label="Signal detail"><div class="sg-sh"><div class="sg-h"></div><div id="sgb"></div></div></div>
 <style id="scan2">
 #scr{--bg:#000;--bg2:#000;--panel:#0b0f14;--panel2:#121821;--line:#1c2430;--hair:#1c2430;--fg:#e6edf3;--dim:#7d8896;--up:#22c55e;--dn:#f43f5e;background:#05080c;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:44px 44px;color:var(--fg)}

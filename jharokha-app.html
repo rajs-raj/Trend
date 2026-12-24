@@ -95,6 +95,7 @@ textarea.in{height:150px;padding:10px;font-size:13px;resize:none;word-break:brea
 .four4 button{min-width:0;padding:0 4px;font-size:13.5px}.lvl.two{grid-template-columns:repeat(2,1fr)}.snh{margin:4px 0 8px;font-size:15px}
 .hb{margin-left:-8px;margin-right:-4px;flex:none}
 .four4{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+#strats h2+.note{margin:-4px 0 8px}#strats h2:first-child{margin-top:6px}.gh{margin:16px 0 4px}
 </style></head><body><div id="app">
 <main class="view" id="v-charts"><header class="bar" id="cbar"><h1>Jharokha</h1><div class="seg" id="lay" role="group" aria-label="Charts on screen"></div><button class="ib" id="add" aria-label="Add chart"></button></header><div id="grid"></div><div id="pager"></div></main>
 <main class="view" id="v-scan"><header class="bar" style="padding-left:14px"><h1>Scanner</h1><div class="seg" id="sctf" role="group" aria-label="Timeframe"></div><button class="ib" id="scre" aria-label="Scan again"></button></header><div class="scroll"><div class="col" id="scan"></div></div></main>
@@ -630,7 +631,7 @@ function pickSym(title,multi,done){const o=sheet(title,'pick');let g='all',q='',
  $('input',o.b).oninput=e=>{q=e.target.value.trim().toUpperCase().replace(/[^\p{L}\p{N}]/gu,'');draw();ls.scrollTop=0};
  o.b.addEventListener('click',e=>{const c=e.target.closest('[data-g]');if(c){g=c.dataset.g;draw();ls.scrollTop=0;return}const b=e.target.closest('[data-s]');if(!b)return;done(b.dataset.s);if(!multi)return o.close();on[b.dataset.s]=1;added++;b.children[1].textContent='Added';$('h3',o.el).textContent=added+(added===1?' chart added':' charts added')});draw();load();return o}
 function pickTf(cur,done){const o=sheet('Timeframe');o.b.innerHTML=`<div class="tfs">${Object.keys(TF).map(t=>`<button data-t="${t}" class="${t===cur?'on':''}">${tfn(t)}</button>`).join('')}</div>`;o.b.onclick=e=>{const b=e.target.closest('[data-t]');if(b){o.close();done(b.dataset.t)}}}
-function pickStrat(cur,none,done){const o=sheet('Choose a strategy');o.b.innerHTML=(none?`<button class="opt" data-i=""><span><b>No strategy</b><p>Show candles only</p></span>${cur?'':ic('ok')}</button>`:'')+[...S.mine,...READY().filter(s=>none||s!==PORT)].map(s=>`<button class="opt" data-i="${s.id}"><span><b>${esc(s.name)}</b><p>${esc(s.about||summary(s))}</p></span>${s.id===cur?ic('ok'):''}</button>`).join('');o.b.onclick=e=>{const b=e.target.closest('[data-i]');if(b){o.close();done(b.dataset.i||null)}}}
+function pickStrat(cur,none,done){const o=sheet('Choose a strategy');o.b.innerHTML=(none?`<button class="opt" data-i=""><span><b>No strategy</b><p>Show candles only</p></span>${cur?'':ic('ok')}</button>`:'')+GROUPS().map(([n,,l])=>{l=l.filter(s=>none||s!==PORT);return l.length?`<h2 class="gh">${n}</h2>`+l.map(s=>`<button class="opt" data-i="${s.id}"><span><b>${esc(s.name)}</b><p>${esc(s.about||summary(s))}</p></span>${s.id===cur?ic('ok'):''}</button>`).join(''):''}).join('');o.b.onclick=e=>{const b=e.target.closest('[data-i]');if(b){o.close();done(b.dataset.i||null)}}}
 const summary=s=>s.algo==='port'||s.algo==='snip'||s.algo==='apex'?s.about||s.name:s.algo==='zone'?`Zones from candles ${s.z.m} times bigger, target ${s.z.rr} × the stop.`:s.dir!=='short'?'Buy when '+Eng.rulesText(s.buy,s.buyAny):'Sell when '+Eng.rulesText(s.sell,s.sellAny);
 
 /* ---- charts screen ---- */
@@ -664,7 +665,9 @@ function snSheet(s){const o=sheet(s.name),q=s.q;o.box.classList.add('wrap');cons
  o.b.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;o.close();if(b.dataset.x==='t'){show('test');return runSnip(X?'apex':'snip')}S.charts.push({id:uid(),sym:'BTCUSDT',tf:X?'1h':'5m',strat:s.id});S.page=pages()-1;save();show('charts');charts()}}
 function portSheet(){const o=sheet(PORT.name);o.b.innerHTML=`<p>${esc(PORT.about)}</p><p class="note">Green weeks are when the portfolio held the coin. Buy and Exit mark the Monday the list changed. Its test lost money on the newest days, so use this to learn, not to trade.</p><button class="btn pri" data-x="c" style="width:100%">Show on a BTC 1D chart</button><button class="btn" data-x="t" style="width:100%;margin-top:8px">Open its test</button>`;
  o.b.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;o.close();if(b.dataset.x==='t')return show('test');S.charts.push({id:uid(),sym:'BTCUSDT',tf:'1d',strat:PORT.id});S.page=pages()-1;save();show('charts');charts()}}
-function drawStrats(){const row=s=>`<button class="li" data-i="${s.id}"><b>${esc(s.name)}</b><p>${esc(s.about||summary(s))}</p></button>`;$('#strats').innerHTML=(S.mine.length?'<h2 style="margin-top:6px">My strategies</h2>'+S.mine.map(row).join('')+'<h2>Ready-made</h2>':'')+READY().map(row).join('')}
+/* one order everywhere: the calm trend rules, your own scripts, then the rest */
+const GROUPS=()=>{const top=['p-dt','p-tp4'],R=READY(),a=top.map(i=>R.find(s=>s.id===i)),b=R.filter(s=>s.algo==='apex'||s.algo==='snip');return[['My strategies','',S.mine],['Start here','Slow trend rules. Still pretend money only.',a],['Your scripts','Copied from TradingView with your names. Not proven yet.',b],['Testing only','No proven profit here. For learning and backtests.',R.filter(s=>!a.includes(s)&&!b.includes(s))]]};
+function drawStrats(){const row=s=>`<button class="li" data-i="${s.id}"><b>${esc(s.name)}</b><p>${esc(s.about||summary(s))}</p></button>`;$('#strats').innerHTML=GROUPS().filter(g=>g[2].length).map(([n,d,l])=>`<h2>${n}</h2>${d?`<p class="note">${d}</p>`:''}`+l.map(row).join('')).join('')}
 const COMPAT={mom:['mom','num'],price:['price','num'],vol:['vol','num'],osc:['osc','num'],macd:['macd','num'],num:['price','vol','osc','macd','mom']};
 const GROUP={mom:'Momentum',price:'Price and averages',osc:'RSI, Stochastic, ADX',macd:'MACD',vol:'Volume',num:'Number'};
 function edit(src){if(src&&src.algo==='port')return portSheet();if(src&&(src.algo==='snip'||src.algo==='apex'))return snSheet(src);const s=clone(src||{name:'',dir:'both',buy:[{l:{t:'close',p:[]},c:'xa',r:{t:'ema',p:[20]}}],sell:[{l:{t:'close',p:[]},c:'xb',r:{t:'ema',p:[20]}}],buyAny:false,sellAny:false,opp:true,sl:{m:'off',v:2},tp:{m:'off',v:3}}),pre=!!s.preset,isNew=!src;if(pre){s.name='My '+s.name}delete s.preset;delete s.only;
@@ -1004,5 +1007,7 @@ $('#v-test').addEventListener('input',e=>{const k=e.target.dataset.n;if(k){S.bt[
 let rz,ww=innerWidth>innerHeight;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{const w=innerWidth>innerHeight;if(w!==ww&&!stack.length){ww=w;charts()}drawEq();ltChart()},120)});
 if(HOST){$$('.view>.bar').forEach(b=>{const x=document.createElement('button');x.className='ib hb';x.setAttribute('aria-label','Back to Trend');x.innerHTML=ic('l');x.onclick=()=>{try{window.parent.__jhClose()}catch(e){}};b.prepend(x)});addEventListener('jh-vis',()=>{if(!away())show(tab)})}
 show('charts');charts();requestAnimationFrame(loop);loadSyms().catch(()=>{});
+/* the phone can drop a canvas when memory is short; Chrome restores it blank, so draw again */
+document.addEventListener('contextrestored',()=>{clearTimeout(window.__cr);window.__cr=setTimeout(()=>{tiles.forEach(t=>t.size());drawEq();ltChart()},60)},true);
 })();
 </script></body></html>
