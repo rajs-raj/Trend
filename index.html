@@ -905,7 +905,7 @@ function buildLevels(){
   S.levels.push({p:lo+a*bin,kind:'zone',size:zs,h:(z-a+1)*bin,pct:Math.round(100*zs/Math.max(total,1e-12))});
 }
 /* ---------- KUBER-AI QUANTUM: port of the TradingView indicator ---------- */
-var K={cap:100,risk:0.5,don:40,ema:200,use4h:false,adx:15,sl:3,tp1:1.5,tp2:12,trail:2,dca:0,vol:0,body:1,coil:0,slm:false,swn:6,buf:0.25,slmin:0.8,slmax:2.5,slc:false,ext:8,run:8,wick:0,sup:0,cfm:0,rev:2,brain:0,strat:3,lev:5};
+var K={cap:100,risk:0.5,don:40,ema:200,use4h:false,adx:15,sl:3,tp1:1.5,tp2:12,trail:2,dca:0,vol:0,body:1,coil:0,slm:false,swn:6,buf:0.25,slmin:0.8,slmax:2.5,slc:false,ext:8,run:8,wick:0,sup:0,cfm:0,rev:2,brain:0,strat:3,lev:5,xt:0,btcf:0};
 try{var kv=JSON.parse(localStorage.getItem('cofr-t3')||'null');if(kv)for(var kk0 in K)if(kv[kk0]!==undefined)K[kk0]=kv[kk0]}catch(e){}K.brain=0;
 var H4={bull:{},bear:{},ok:false},SIGSAY='',H4MS=14400000,hudKey='';
 function fetchKlines(sym,iv,total){
@@ -969,6 +969,13 @@ function kVerdict(br,dir,btc,cn,cpf){
   (cn<6||cpf>=1.1?p:m).push(BR_S[5]);
   return {ok:f.length===0&&p.length>=4,pts:p.length,max:6,fails:f,pass:p,miss:m};
 }
+/* BTC 4h trend (close above or below its 50 EMA), by the time each 4h candle closed. Only finished candles. */
+var BTCM={m:null,at:0,to:0};
+function btcMap(k){var c=[],M={},e,i;k=k.filter(function(x){return +x[0]+144e5<=Date.now()});c=k.map(function(x){return +x[4]});e=kEma(c,50);k.forEach(function(x,i){M[+x[0]+144e5]=i<50?0:c[i]>e[i]?1:-1});return M}
+function btcLoad(){if(!K.btcf)return Promise.resolve();var need=Math.floor(Date.now()/144e5)*144e5;if(BTCM.m&&BTCM.to>=need)return Promise.resolve();if(BTCM.p)return BTCM.p;if(Date.now()-BTCM.at<20000)return Promise.resolve();BTCM.at=Date.now();
+  return BTCM.p=fetchKlines('BTCUSDT','4h',6000).then(function(k){BTCM.m=btcMap(k);BTCM.to=Math.max.apply(null,Object.keys(BTCM.m).map(Number));try{kuberCompute()}catch(e){}/* signals were waiting for this */setTimeout(function(){try{if(!SC.busy&&LIST.length&&!document.hidden)scanAll()}catch(e){}},50)},function(){}).then(function(){BTCM.p=null})}
+function btcWay(B,i){if(!BTCM.m)return 0;var end=i+1<B.length?B[i+1].t:B[i].t+(i?B[i].t-B[i-1].t:0);return BTCM.m[Math.floor(end/144e5)*144e5]||0}
+setTimeout(btcLoad,400);setInterval(function(){if(!document.hidden)btcLoad()},30000);
 function kuberCore(B,H4x){
   var n=B.length,i;
   if(n<30)return null;
@@ -1116,6 +1123,7 @@ function kuberCore(B,H4x){
     bullS=adx[i]>=K.adx&&c[i]>bu[i]&&c[i]>ema[i]&&(!K.use4h||hb)&&fOK(i,1);
     bearS=adx[i]>=K.adx&&c[i]<bl[i]&&c[i]<ema[i]&&(!K.use4h||hs)&&fOK(i,-1);
     }
+    if(K.btcf&&(bullS||bearS)){var bw0=btcWay(B,i);if(bw0!==1)bullS=false;if(bw0!==-1)bearS=false}
     var dir=st.dir;
     if(st.active&&i>st.eBar){
       var slHit,hit2,sx;
@@ -1127,10 +1135,11 @@ function kuberCore(B,H4x){
         hit2=!slHit&&((dir===1&&h[i]>=st.tp2)||(dir===-1&&l[i]<=st.tp2));sx=st.sl;
       }
       var hit1=!slHit&&!hit2&&!st.beLocked&&((dir===1&&h[i]>=st.tp1)||(dir===-1&&l[i]<=st.tp1));
-      if(slHit||hit2){
-        var px=slHit?sx:st.tp2,pnl=(px-st.avgEnt)*dir;
+      var tmo=K.xt&&!slHit&&!hit2&&B[i].t-B[st.eBar+1].t>=6048e5;
+      if(slHit||hit2||tmo){
+        var px=slHit?sx:tmo?c[i]:st.tp2,pnl=(px-st.avgEnt)*dir;
         if(pnl>0)st.wins++;else if(pnl<0)st.losses++;
-        st.status=hit2?'TARGET HIT 🎯':(st.beLocked?(pnl>0?'TRAIL STOP · PROFIT ✅':'STOPPED AT ENTRY 🛡️'):'STOP LOSS ❌');
+        st.status=tmo?'CLOSED AFTER 7 DAYS':hit2?'TARGET HIT 🎯':(st.beLocked?(pnl>0?'TRAIL STOP · PROFIT ✅':'STOPPED AT ENTRY 🛡️'):'STOP LOSS ❌');
         if(st.eObj)st.eObj.kx={i:bb.i,type:hit2?'TARGET':(st.beLocked?'TRAIL':'SL'),px:px,r:pnl/st.dist};
         st.active=false;
       }else{
@@ -1156,7 +1165,7 @@ function kuberCore(B,H4x){
       if(dist>0){
         st.dir=dr0;dir=st.dir;
         st.avgEnt=c[i];st.dcaLvl=NaN;st.sl=c[i]-dir*dist;
-        st.tp1=c[i]+dir*(atr[i]*K.tp1);st.tp2=c[i]+dir*(atr[i]*K.tp2);
+        st.tp1=c[i]+dir*(atr[i]*K.tp1);st.tp2=c[i]+dir*(atr[i]*(K.xt?K.tp1:K.tp2));
         st.totalQty=riskAmt/dist;st.dist=dist;
         st.eBar=i;st.lastBar=i;st.active=true;st.dcaDone=false;st.beLocked=false;st.status='ACTIVE 🚀';st.atr=atr[i];st.eObj=bb;st.ext=c[i];
         bb.ksig=newBuy?1:-1;bb.kbr=brainCore(i,dr0);st.br=bb.kbr;bb.kdist=dist;bb.klv={sl:st.sl,tp2:st.tp2,e:c[i]};
@@ -1361,6 +1370,7 @@ function btSim(B,feePct,coin){
       var h1=!slHit&&!h2&&!t.be&&((d===1&&hi>=t.tp1)||(d===-1&&lo<=t.tp1));
       if(slHit)close(i,sx,t.be?'TRAIL':'SL');
       else if(h2)close(i,t.tp2,'TARGET');
+      else if(K.xt&&b.t-B[t.eb+1].t>=6048e5)close(i,b.c,'TARGET');
       else{
         t.ext=d===1?Math.max(t.ext,hi):Math.min(t.ext,lo);
         if(h1){t.be=true;t.sl=t.avg}
@@ -1371,7 +1381,7 @@ function btSim(B,feePct,coin){
       var a=b.katr,dr=b.ksig,dist=b.kdist;
       if(!(dist>0))continue;
       var tq=ri/dist;
-      t={dir:dr,eb:i,avg:b.c,sl:b.c-dr*dist,tp1:b.c+dr*a*K.tp1,tp2:b.c+dr*a*K.tp2,q:tq,fin:b.c*tq,be:false,ext:b.c};
+      t={dir:dr,eb:i,avg:b.c,sl:b.c-dr*dist,tp1:b.c+dr*a*K.tp1,tp2:b.c+dr*a*(K.xt?K.tp1:K.tp2),q:tq,fin:b.c*tq,be:false,ext:b.c};
     }
   }
   return {trades:tr,open:!!t,scriptWins:0,scriptLosses:0,bars:B.length};
@@ -1794,8 +1804,8 @@ function renderScr(){
   if(s.n<30){vc='n';vt='Too few past signals to judge yet ('+s.n+'). Numbers appear after 30.'}
   else if(s.pf>=1.2&&s.net>0){vc='g';vt='On the last ~'+Math.round(L.span)+' days this strategy made money after fees. That does not guarantee the future. Start small.'}
   else{vc='r';vt='On the last ~'+Math.round(L.span)+' days this strategy did NOT make money after fees. Do not use real money with these signals.'}
-  var tested=(K.strat===3&&!K.slc&&K.sl===3),few=s.n<30,dash='\u2014';
-  var pill=tested?'<div class="scrpill">\u2705 Tested setting: POC retest on 4h, hard stop 3 ATR. On 98 coins never used for picking, 2 years, fees included: profit factor 1.26, about 53% wins. Not a guarantee. Only 4h has been backtested; the other timeframes (5m, 15m, 30m, 1h, 2h, 8h, 12h, 1D) are untested, so trust their signals less. Paper trade only, risk at most 0.5% per trade.</div>':'<div class="scrpill w">\u26A0 This setting is not the tested one. Use 4h with the default Trend settings.</div>';
+  var pr0=prime(),tested=(K.strat===3&&!K.slc&&K.sl===3&&!K.xt&&!K.btcf),few=s.n<30,dash='\u2014';
+  var pill=pr0?'<div class="scrpill">\u2605 Prime strategy: '+esc(lcName(pr0))+'. It passed on '+esc(pr0.tf)+' candles only, so trust the other timeframes less. Paper trade first.</div>':tested?'<div class="scrpill">\u2705 Tested setting: POC retest on 4h, hard stop 3 ATR. On 98 coins never used for picking, 2 years, fees included: profit factor 1.26, about 53% wins. Not a guarantee. Only 4h has been backtested; the other timeframes (5m, 15m, 30m, 1h, 2h, 8h, 12h, 1D) are untested, so trust their signals less. Paper trade only, risk at most 0.5% per trade.</div>':'<div class="scrpill w">\u26A0 This setting is not the tested one. Use 4h with the default Trend settings.</div>';
   $('scrst').innerHTML=pill+'<div class="scrv '+vc+'">'+vt+'</div><div class="btgrid">'+
     '<div>Past signals<b>'+s.n+'</b></div><div>Profit factor<b class="'+(few?'':(s.pf>=1?'u':'d'))+'">'+(few?dash:s.pf.toFixed(2))+'</b></div>'+
     '<div>Real hit rate<b>'+(few?dash:s.winPct.toFixed(0)+'%')+'</b></div><div>Net result<b class="'+(few?'':cl(s.net))+'">'+(few?dash:g(s.netR,1)+' R')+'</b></div></div>'+
@@ -3036,7 +3046,7 @@ var KPRE={
 };
 [].forEach.call(document.querySelectorAll('#kset [data-p]'),function(b){
   b.onclick=function(){
-    ['ext','run','wick','sup','cfm','rev','brain','strat'].forEach(function(k){K[k]=0});var p=KPRE[b.dataset.p];Object.keys(p).forEach(function(k){K[k]=p[k]});
+    ['ext','run','wick','sup','cfm','rev','brain','strat','xt','btcf'].forEach(function(k){K[k]=0});var p=KPRE[b.dataset.p];Object.keys(p).forEach(function(k){K[k]=p[k]});
     [].forEach.call(document.querySelectorAll('#kset [data-k]'),function(el){var k=el.dataset.k;if(el.type==='checkbox')el.checked=!!K[k];else el.value=K[k]});
     try{localStorage.setItem('cofr-t3',JSON.stringify(K))}catch(e){}
     kuberCompute();toast('Applied: '+b.textContent,'good');
@@ -3080,7 +3090,7 @@ function btcCard(cl){var A=cl.filter(function(t){return t.bt===1}),B=cl.filter(f
   var a=labStat(A),b=labStat(B),f=function(o,n){return n?(o.sum>=0?'+':'')+o.sum.toFixed(1)+'R, PF '+o.pf.toFixed(2)+', avg '+(o.avg>=0?'+':'')+o.avg.toFixed(2)+'R':'none yet'};
   return head+'<div style="margin-top:6px">With BTC: <b>'+A.length+'</b> trades, '+f(a,A.length)+'<br>Against BTC: <b>'+B.length+'</b> trades, '+f(b,B.length)+'</div><div style="color:#7d8896;margin-top:6px">'+((A.length<30||B.length<30)?'Too few to conclude. Need 30+ in each group, better 100+.':'Compare the two. If "against BTC" is clearly worse over many trades, a BTC filter may help. Keep testing before acting.')+'</div></div>'}
 function labLog(){
-  btcRefresh();
+  btcRefresh();var pr=prime();
   var all=[],ag={};
   Object.keys(SC.res||{}).forEach(function(k){var L=SC.res[k];if(!L||!L.rows||SC.cached||!L.at||Date.now()-new Date(L.at).getTime()>20*60000)return;L.rows.forEach(function(r){if(r.on)all.push(r)})});
   all.forEach(function(r){var q=r.sym+'|'+r.dir;ag[q]=(ag[q]||0)+1});
@@ -3088,12 +3098,13 @@ function labLog(){
   all.forEach(function(r){
     if(open>=LABMAX||r.age>1)return;
     r.ag=ag[r.sym+'|'+r.dir];var st=starsOf(r);
-    if(LABSKIP[r.tf]||st<LAB.cfg.min||(LAB.cfg.tf!=='all'&&r.tf!==LAB.cfg.tf))return;
+    /* the prime strategy is logged exactly as it was tested: its own timeframe, every star */
+    if(pr?r.tf!==pr.tf:LABSKIP[r.tf]||st<LAB.cfg.min||(LAB.cfg.tf!=='all'&&r.tf!==LAB.cfg.tf))return;
     var key=r.sym+'|'+r.dir+'|'+r.tf+'|'+r.e;if(have[key])return;
     var px=r.px,risk=Math.abs(px-r.sl),rew=Math.abs(r.tp1-px);
     if(!(px>0)||!(risk>0)||!(rew>0))return;
     if(r.dir>0?(px<=r.sl||px>=r.tp1):(px>=r.sl||px<=r.tp1))return;
-    LAB.tr.push({bt:(BTCT.ok?(((r.dir>0)===BTCT.bull)?1:0):undefined),att:attNow(r.coin),key:key,sym:r.sym,coin:r.coin,tf:r.tf,dir:r.dir,e:px,sl:r.sl,tp:r.tp1,stars:st,score:r.score,ag:r.ag,t0:Date.now(),st:'open',last:px});open++;added++;have[key]=1;
+    LAB.tr.push({bt:(BTCT.ok?(((r.dir>0)===BTCT.bull)?1:0):undefined),att:attNow(r.coin),key:key,sym:r.sym,coin:r.coin,tf:r.tf,dir:r.dir,e:px,sl:r.sl,tp:r.tp1,stars:st,score:r.score,ag:r.ag,t0:Date.now(),st:'open',last:px,pr:pr?1:undefined,xk:pr&&pr.x==='tr'?{sl:K.sl,tp1:K.tp1,tp2:K.tp2,trail:K.trail}:undefined});open++;added++;have[key]=1;
   });
   if(added)labSave();return added;
 }
@@ -3107,9 +3118,10 @@ function labCheck(){
   function nx(){
     if(i>=syms.length||Date.now()<COOL)return Promise.resolve();
     var sym=syms[i++],ts=bySym[sym],t0=Math.min.apply(null,ts.map(function(t){return t.t0}));
-    return api('/api/v3/klines?symbol='+sym+'&interval=15m&startTime='+t0+'&limit=800').then(function(k){
+    return (ts.some(function(t){return t.xk})?lcFrom(sym,t0):api('/api/v3/klines?symbol='+sym+'&interval=15m&startTime='+t0+'&limit=800')).then(function(k){
       if(!k||!k.length)return;
       ts.forEach(function(t){
+        if(t.xk){/* the prime strategy with "let profit run": stop to entry at TP1, then it follows the price */var z=lcReplay(t,k,t.xk);if(!z)return;if(!z.run){labClose(t,z.be?'TRAIL':z.tg?'TP':'SL',z.px);return}t.last=z.px;t.now=z.s;if(Date.now()-t.t0>50*864e5)labClose(t,'TIME',t.last);return}
         for(var j=0;j<k.length;j++){var o=+k[j][0];if(o<t.t0)continue;var hi=+k[j][2],lo=+k[j][3];
           if(t.dir>0){if(lo<=t.sl){labClose(t,'SL',t.sl);return}if(hi>=t.tp){labClose(t,'TP',t.tp);return}}
           else{if(hi>=t.sl){labClose(t,'SL',t.sl);return}if(lo<=t.tp){labClose(t,'TP',t.tp);return}}}
@@ -3176,7 +3188,7 @@ function labRender(){
   h+=labRow('<b>All</b>',cl)+'</table></div>';
   h+='<div class="plc"><h4>Results by timeframe</h4><table><tr><th>TF</th><th>Trades</th><th>Win</th><th>Avg R</th><th>PF</th></tr>';
   var tfs={};cl.forEach(function(t){tfs[t.tf]=1});Object.keys(tfs).forEach(function(k){h+=labRow(esc(k),cl.filter(function(t){return t.tf===k}))});if(!cl.length)h+='<tr><td colspan="5" style="color:#7d8896">No closed trades yet.</td></tr>';h+='</table></div>';
-  h+=ccCard();h+=ghCard();
+  h+=lcCard();h+=ccCard();h+=ghCard();
   h+='<div class="plc"><h4>Open ('+op.length+')</h4>';
   if(!op.length)h+='<div style="color:#7d8896">None. New signals are picked up when the scan runs.</div>';
   else{h+='<table><tr><th>Coin</th><th>Side</th><th>Stars</th><th>Now</th></tr>';op.slice().reverse().slice(0,25).forEach(function(t){var risk=Math.abs(t.e-t.sl),r=(t.last-t.e)*t.dir/risk;h+='<tr><td>'+esc(t.coin)+' <small style="color:#7d8896">'+esc(t.tf)+'</small></td><td class="'+(t.dir>0?'u':'d')+'">'+(t.dir>0?'BUY':'SELL')+'</td><td>'+(t.stars>=6?'\u2605'+t.stars:t.stars+'\u2605')+'</td><td class="'+(r>=0?'u':'d')+'">'+(r>=0?'+':'')+r.toFixed(2)+'R</td></tr>'});h+='</table>'}
@@ -3191,8 +3203,110 @@ function labRender(){
   el.innerHTML=h;
   $('plsub').textContent=LAB.chk?'Checked '+new Date(LAB.chk).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:false}):'Not checked yet';
   $('plmin').onchange=function(){LAB.cfg.min=+this.value;labSave()};$('pltf').onchange=function(){LAB.cfg.tf=this.value;labSave()};
-  var cb=$('plclr');cb.onclick=function(){if(!this.dataset.s){this.dataset.s=1;this.textContent='Tap again to delete everything';return}LAB.tr=[];labSave();labRender()};
+  lcBind();var cb=$('plclr');cb.onclick=function(){if(!this.dataset.s){this.dataset.s=1;this.textContent='Tap again to delete everything';return}LAB.tr=[];labSave();labRender()};
 }
+/* ===== Lab check: judge the Lab by its own trades, then test fixed versions of the rule on years of candles. It never changes a setting by itself. ===== */
+var LC={busy:false,msg:'',err:'',run:0,res:null};
+try{var _lc=JSON.parse(localStorage.getItem('cofr-lchk')||'null');if(_lc&&_lc.v===2&&_lc.ks&&Array.isArray(_lc.rows)&&_lc.rows.every(function(r){return r&&typeof r.n==='string'&&Array.isArray(r.k)&&r.v}))LC.res=_lc}catch(e){}
+/* ---- Prime strategy: one version that passed, used everywhere in this app ---- */
+var PRM=null;try{var _pm=JSON.parse(localStorage.getItem('cofr-prime')||'null');if(_pm&&_pm.v===1&&_pm.k&&_pm.prev&&_pm.prev.k&&(_pm.x==='tp'||_pm.x==='tr'))PRM=_pm}catch(e){}
+/* everything in the settings that changes a signal or an exit. Capital, risk and leverage may be changed freely. */
+function lcKeep(){var o={};Object.keys(K).sort().forEach(function(k){if(k!=='cap'&&k!=='risk'&&k!=='lev')o[k]=K[k]});return o}
+function lcSame(){return !!PRM&&JSON.stringify(PRM.k)===JSON.stringify(lcKeep())}
+function prime(){return lcSame()?PRM:null}
+function lcPut(k){Object.keys(k).forEach(function(q){if(K[q]!==undefined)K[q]=k[q]});[].forEach.call(document.querySelectorAll('#kset [data-k]'),function(el){var q=el.dataset.k;if(el.type==='checkbox')el.checked=!!K[q];else el.value=K[q]});try{localStorage.setItem('cofr-t3',JSON.stringify(K))}catch(e){}
+  SC.res={};SC.t=0;BT.cache={};try{Object.keys(localStorage).forEach(function(q){if(q.indexOf('cofr-home-')===0)localStorage.removeItem(q)})}catch(e){}btcLoad().then(function(){try{kuberCompute()}catch(e){}try{if(!SC.busy)scanAll()}catch(e){}});try{kuberCompute()}catch(e){}}
+function primeOn(r){
+  if(!r||!r.k.every(Boolean)||r.k.length!==5||!LC.res)return;var v=r.v,prev=PRM?PRM.prev:{k:lcKeep()},k=JSON.parse(JSON.stringify(LC.res.ks)),q=lcSet(v);Object.keys(q).forEach(function(z){k[z]=q[z]});var o={};Object.keys(k).sort().forEach(function(z){o[z]=k[z]});
+  PRM={v:1,s:v.s,x:v.x,b:v.b,tf:r.tf,at:Date.now(),old:r.old,neu:r.neu,c:r.c,k:o,prev:prev};try{localStorage.setItem('cofr-prime',JSON.stringify(PRM))}catch(e){}lcPut(o);toast('Prime strategy is on in the whole app','good');lcDraw();
+}
+function primeOff(){if(!PRM)return;var k=PRM.prev.k;PRM=null;try{localStorage.removeItem('cofr-prime')}catch(e){}lcPut(k);toast('The old rule is back');lcDraw()}
+function primeCard(){if(!PRM)return'';var on=lcSame(),T=LAB.tr.filter(function(t){return t.pr===1&&t.t0>=PRM.at}),q=labStat(T.filter(function(t){return t.st==='closed'})),op=T.filter(function(t){return t.st==='open'}).length;
+  return '<div style="border:1px solid #2f6b4f;border-radius:6px;padding:10px 12px;margin-bottom:10px"><b>\u2605 Prime strategy'+(on?'':' (paused)')+'</b><br>'+esc(lcName(PRM))+', '+esc(PRM.tf)+' candles<div style="color:#7d8896;margin-top:4px">'+(on?'Used by the chart, the scanner, the backtest and new Crypto Lab trades since '+new Date(PRM.at).toLocaleDateString('en-IN',{day:'2-digit',month:'short'})+'. The Forex and Stock Labs and the GitHub alerts keep the old rule.':'The Strategy settings were changed after it was turned on, so it is not the tested rule any more.')+'</div>'+(on?'<div style="margin-top:6px">New paper trades: <b>'+q.n+'</b> closed, '+op+' open'+(q.n?', '+lcR(q.avg)+' each':'')+'. '+(q.n<100?'Judge after 100.':q.avg>0?'Holding up so far.':'Losing on live prices. Do not use money.')+'</div>':'<button class="plb2" id="prfix">Use the tested settings again</button>')+'<button class="plb2" id="proff">Go back to the old rule</button></div>'}
+var LCC=['BTC','ETH','BNB','XRP','ADA','LTC','BCH','LINK','XLM','TRX','ETC','DOGE','ATOM','DOT','AVAX','SOL','NEAR','FIL','UNI','AAVE'],LCS={0:'Breakout',1:'1-2-3 reversal',2:'EMA ribbon',3:'POC retest',4:'Range sweep'};
+/* fixed before any result was seen. 6 versions on 2 timeframes = 12 tests, so luck needs a high bar: t of 2.6 or more */
+function lcVers(){var a=K.strat|0,b=a===0?3:0;return [{s:a,x:'tp',b:0},{s:a,x:'tr',b:0},{s:a,x:'tp',b:1},{s:a,x:'tr',b:1},{s:b,x:'tr',b:0},{s:b,x:'tr',b:1}]}
+function lcName(v){return LCS[v.s]+(v.b?', only with BTC':'')+(v.x==='tp'?', all out at TP1':', let profit run')}
+/* one trade on candles of its own timeframe. The stop counts first when both are touched. Costs are the same 0.3% as in the Lab. */
+function lcTrade(B,i,d,e,sl,tp1,tp2,x){
+  var risk=Math.abs(e-sl),j,b,be=false,ext=e,s=sl,px=NaN,end=-1,t0=B[i].t;
+  for(j=i;j<B.length;j++){b=B[j];
+    if(d>0?b.l<=s:b.h>=s){px=d>0?Math.min(b.o,s):Math.max(b.o,s);if(j===i&&(d>0?b.o<s:b.o>s))px=s;end=j;break}
+    if(x==='tp'){if(d>0?b.h>=tp1:b.l<=tp1){px=tp1;end=j;break}if(b.t-t0>=LABDAYS*864e5){px=b.c;end=j;break}}
+    else{if(d>0?b.h>=tp2:b.l<=tp2){px=tp2;end=j;break}
+      ext=d>0?Math.max(ext,b.h):Math.min(ext,b.l);
+      if(!be&&(d>0?b.h>=tp1:b.l<=tp1)){be=true;s=e}else if(be){var q=ext-d*b.katr*K.trail;if(d>0?q>s:q<s)s=q}}
+  }
+  if(end<0)return null;return {j:end,R:(px-e)*d/risk-LABFEE*e/risk};
+}
+function lcWith(o,f){var b={},k;for(k in o){b[k]=K[k];K[k]=o[k]}try{return f()}finally{for(k in b)K[k]=b[k]}}
+function lcSet(v){return {strat:v.s,xt:v.x==='tp'?1:0,btcf:v.b?1:0,use4h:false,brain:0}}
+function lcCoin(B,v,M){
+  var out=[],i,m0=BTCM.m;if(!lcWith(lcSet(v),function(){BTCM.m=M;try{return kuberCore(B,{bull:{},bear:{},ok:false})}finally{BTCM.m=m0}}))return out;
+  for(i=K.ema+30;i<B.length-1;i++){var g=B[i].ksig;if(!g)continue;var c=B[i].c,a=B[i].katr,ds=B[i].kdist,e=B[i+1].o,sl=c-g*ds,t1=c+g*a*K.tp1,t2=c+g*a*K.tp2;if(!((e-sl)*g>0)||!((t1-e)*g>0))continue;
+    out.push({i:i+1,d:g,e:e,sl:sl,t1:t1,t2:t2,t:B[i+1].t})}
+  return out;
+}
+function lcStat(T,lo,hi){
+  var n=T.length,s=0,w=0,cut=lo+(hi-lo)*0.7,o=[0,0],nw=[0,0],C={},W={},gp=0,gl=0;
+  T.forEach(function(t){s+=t.R;if(t.R>0){w++;gp+=t.R}else gl-=t.R;var q=t.t<cut?o:nw;q[0]++;q[1]+=t.R;C[t.c]=(C[t.c]||0)+t.R;var k=Math.floor(t.t/6048e5);W[k]=(W[k]||0)+t.R});
+  /* weeks as blocks, because coins move together */
+  var v=[],k,a=Math.floor(lo/6048e5),z=Math.floor(hi/6048e5);for(k=a;k<=z;k++)v.push(W[k]||0);var m=v.reduce(function(x,y){return x+y},0)/v.length,sd=0;v.forEach(function(x){sd+=(x-m)*(x-m)});sd=v.length>1?Math.sqrt(sd/(v.length-1)):0;var tt=sd>0?m/(sd/Math.sqrt(v.length)):0,cs=Object.keys(C);
+  var pos=cs.filter(function(x){return C[x]>0}).length,A=o[0]?o[1]/o[0]:0,N=nw[0]?nw[1]/nw[0]:0;
+  return {c:n,win:n?Math.round(100*w/n):0,avg:n?+(s/n).toFixed(3):0,pf:gl>0?+(gp/gl).toFixed(2):(gp>0?99:0),old:+A.toFixed(3),neu:+N.toFixed(3),no:o[0],nn:nw[0],t:+tt.toFixed(2),pos:pos,cs:cs.length,k:[n>=200,o[0]>0&&A>0,nw[0]>0&&N>0,pos*2>cs.length,tt>=2.6]};
+}
+/* the same closed Lab trades again, but with the exit of the rule itself, on 15m candles */
+function lcReplay(t,k,Q){
+  Q=Q||K;var A=Math.abs(t.tp-t.sl)/(Q.sl+Q.tp1),ms={'5m':3e5,'15m':9e5,'1h':36e5,'4h':144e5,'1D':864e5}[t.tf]||144e5,d=t.dir,s=t.sl,be=false,ext=t.e,risk=Math.abs(t.e-t.sl),hi=-Infinity,lo=Infinity,t2=t.sl+d*A*(Q.sl+Q.tp2),f=function(p,run,tg){return {R:(p-t.e)*d/risk-LABFEE*t.e/risk,run:run,px:p,be:be&&!tg,tg:!!tg,s:s}};
+  if(!(A>0)||!(risk>0))return null;ms=Math.max(ms,9e5);
+  for(var j=0;j<k.length;j++){var o=+k[j][0],h=+k[j][2],l=+k[j][3];if(o<t.t0)continue;
+    if(d>0?l<=s:h>=s)return f(s,false);if(d>0?h>=t2:l<=t2)return f(t2,false,true);hi=Math.max(hi,h);lo=Math.min(lo,l);
+    if((o+9e5)%ms===0){ext=d>0?Math.max(ext,hi):Math.min(ext,lo);if(!be&&(d>0?hi>=t.tp:lo<=t.tp)){be=true;s=t.e}else if(be){var q=ext-d*A*Q.trail;if(d>0?q>s:q<s)s=q}hi=-Infinity;lo=Infinity}}
+  if(!k.length)return null;return f(+k[k.length-1][4],true);
+}
+function lcSay(m){LC.msg=m;var e=$('lcmsg');if(e)e.textContent=m}
+function lcDraw(){try{if(LABMK==='crypto'&&!$('plab').hidden)labRender()}catch(e){}}
+function lcFrom(sym,t0){var acc=[];function go(s,n){return api('/api/v3/klines?symbol='+sym+'&interval=15m&startTime='+s+'&limit=1000').then(function(k){acc=acc.concat(k||[]);if(k&&k.length===1000&&n<5)return go(+k[999][0]+1,n+1);return acc})}return go(t0,1)}
+function lcPool(L,n,f){var i=0;function one(){if(i>=L.length)return Promise.resolve();var x=L[i++];return f(x).then(one)}var a=[];for(var q=0;q<n;q++)a.push(one());return Promise.all(a)}
+function lcRun(){
+  if(LC.busy)return;var my=++LC.run,cl=LAB.tr.filter(function(t){return t.st==='closed'&&t.e>0&&t.sl>0&&t.tp>0}),same=[],bad=[],V=lcVers(),TFS=[['4h',8760,144e5],['1h',17520,36e5]],acc={},span={},done=0,tot=LCC.length*2,KS;KS=lcKeep();LC.busy=true;LC.err='';LC.msg='Reading your Lab trades\u2026';lcDraw();
+  var bySym={};cl.forEach(function(t){(bySym[t.sym]=bySym[t.sym]||[]).push(t)});var syms=Object.keys(bySym),sd=0;
+  return lcPool(syms,3,function(sym){var ts=bySym[sym];return lcFrom(sym,Math.min.apply(null,ts.map(function(t){return t.t0}))).then(function(k){ts.forEach(function(t){var r=lcReplay(t,k);if(r)same.push({a:t.R,b:r.R,run:r.run})})},function(e){if(e&&e.cool)throw e}).then(function(){sd++;lcSay('Your trades with the other exit: '+sd+' of '+syms.length+' coins')})}).then(function(){
+    lcSay('Loading BTC trend\u2026');return fetchKlines('BTCUSDT','4h',9000)}).then(function(k){
+    if(k.length<2000)throw new Error('BTC candles did not load');var M=btcMap(k),jobs=[];TFS.forEach(function(q){LCC.forEach(function(c1){jobs.push([c1,q])})});
+    return lcPool(jobs,2,function(J){var c1=J[0],q=J[1];return fetchKlines(c1+'USDT',q[0],q[1]).then(function(k1){
+      var now=Date.now(),B=k1.filter(function(x){return +x[0]+q[2]<=now}).map(function(x){return {t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5]}});if(B.length<2000){bad.push(c1+' '+q[0]);return}
+      var s=span[q[0]]||(span[q[0]]=[Infinity,0]);s[0]=Math.min(s[0],B[K.ema+30].t);s[1]=Math.max(s[1],B[B.length-1].t);
+      V.forEach(function(v,vi){var E=lcCoin(B,v,M),key=q[0]+vi,free=-1;(acc[key]=acc[key]||[]);E.forEach(function(g){if(g.i<=free)return;var r=lcTrade(B,g.i,g.d,g.e,g.sl,g.t1,g.t2,v.x);if(!r)return;free=r.j;acc[key].push({c:c1,t:g.t,R:r.R})})});
+    },function(e){if(e&&e.cool)throw e;bad.push(c1+' '+q[0])}).then(function(){done++;lcSay('Testing on years of candles: '+done+' of '+tot);return new Promise(function(r){setTimeout(r,15)})})})}).then(function(){
+    if(my!==LC.run)return;if(JSON.stringify(KS)!==JSON.stringify(lcKeep()))throw new Error('The Strategy settings were changed during the test. Start it again');if(bad.length>tot*0.3)throw new Error('Too many coins did not load ('+bad.length+' of '+tot+'). Try again on a better connection');
+    var rows=[];TFS.forEach(function(q){V.forEach(function(v,vi){var r=lcStat(acc[q[0]+vi]||[],span[q[0]][0],span[q[0]][1]);r.n=lcName(v);r.tf=q[0];r.v=v;rows.push(r)})});
+    var W=cl.filter(function(t){return t.R>0}),L=cl.filter(function(t){return t.R<=0}),av=function(a,f){return a.length?a.reduce(function(s,x){return s+f(x)},0)/a.length:0},R=function(x){return x.R};
+    LC.res={v:2,ks:KS,at:Date.now(),span:span,bad:bad,n:cl.length,win:cl.length?100*W.length/cl.length:0,aw:av(W,R),al:-av(L,R),avg:av(cl,R),sn:same.length,sa:av(same,function(x){return x.a}),sb:av(same,function(x){return x.b}),run:same.filter(function(x){return x.run}).length,rows:rows};try{localStorage.setItem('cofr-lchk',JSON.stringify(LC.res))}catch(e){}
+  }).catch(function(e){LC.err=e&&e.cool?'Binance asked us to wait '+coolMin()+' min. Then try again.':'Could not finish. '+(e&&e.message||'')+'.'}).then(function(){LC.busy=false;LC.msg='';lcDraw()});
+}
+function lcR(x){return '<span class="'+(x>0?'u':x<0?'d':'')+'">'+(x>=0?'+':'')+x.toFixed(2)+'R</span>'}
+function lcCard(){
+  var g='color:#7d8896',h='<div class="plc" id="lck"><h4>Lab check: what to change</h4>'+primeCard(),r=LC.res,d=function(t){return new Date(t).toLocaleDateString('en-IN',{month:'short',year:'numeric'})};
+  if(LC.busy)return h+'<div id="lcmsg">'+esc(LC.msg)+'</div><div style="'+g+';margin-top:6px">This takes a few minutes. Keep this screen open.</div></div>';
+  if(LC.err)h+='<div class="d" style="margin-bottom:6px">'+esc(LC.err)+'</div>';
+  if(!r)return h+'<div style="'+g+'">Finds why your Lab trades win or lose, then tests 6 fixed versions of the rule on 20 coins and years of candles. A version that passes can become the Prime strategy of the whole app. Nothing is changed by itself.</div><button class="plb2" id="lcgo">Check my Lab</button></div>';
+  if(r.n){var need=r.aw+r.al>0?100*r.al/(r.aw+r.al):0;
+    h+='<div><b>Your '+r.n+' closed trades</b><br>A win gives '+lcR(r.aw)+', a loss costs '+lcR(-r.al)+'.'+(r.aw>0&&r.al>0?'<br>That needs <b>'+need.toFixed(0)+'%</b> wins just to break even. You had <b>'+r.win.toFixed(0)+'%</b>.':'')+'</div>';
+    if(r.sn)h+='<div style="margin-top:8px"><b>The same '+r.sn+' trades, two exits</b><table><tr><th>Exit</th><th>Avg</th></tr><tr><td>All out at TP1 (now)</td><td>'+lcR(r.sa)+'</td></tr><tr><td>Let profit run</td><td>'+lcR(r.sb)+'</td></tr></table>'+(r.run?'<div style="'+g+'">'+r.run+' of them would still be open, counted at the price now.</div>':'')+'</div>'}
+  else h+='<div style="'+g+'">No closed Lab trades on this phone yet.</div>';
+  var ok=r.rows.filter(function(x){return x.k.every(Boolean)});
+  h+='<div class="plv '+(ok.length?'u':'d')+'" style="margin:12px 0 8px">'+(ok.length?ok.length+' of '+r.rows.length+' versions passed every check. Next step is a paper test, not real money.':'No version passed, so there is no Prime button. Changing to any of these is not supported by the data.')+'</div>';
+  ['4h','1h'].forEach(function(tf){var s=r.span[tf];h+='<div style="margin-top:10px"><b>'+tf+' candles</b> <small style="'+g+'">'+d(s[0])+' to '+d(s[1])+'</small></div>';
+    r.rows.forEach(function(x,xi){if(x.tf!==tf)return;var p=x.k.filter(Boolean).length,cur=x.v.s===(K.strat|0)&&x.v.b===(K.btcf|0)&&(x.v.x==='tp')===(prime()?!!K.xt:true);h+='<div style="border-top:1px solid #1c2430;padding:7px 0"><div><b>'+esc(x.n)+'</b>'+(cur?' <small style="'+g+'">(now)</small>':'')+'</div><div style="display:flex;justify-content:space-between;gap:8px;'+g+'"><span>'+x.c+' trades, '+x.win+'% win</span><span>'+(p===5?'<span class="u">Passed</span>':p+' of 5 checks')+'</span></div><div style="display:flex;justify-content:space-between;gap:8px"><span>Older 70% '+lcR(x.old)+'</span><span>Newest 30% '+lcR(x.neu)+'</span></div>'+(p===5?prime()&&PRM.tf===x.tf&&cur?'<div class="u">\u2605 Prime strategy now</div>':'<button class="plb2 lcpr" data-i="'+xi+'">Make this the Prime strategy</button>':'')+'</div>'})});
+  return h+'<div style="'+g+';margin-top:8px">The 5 checks were fixed in advance: 200 trades, profit in the older 70%, profit in the newest 30%, more than half of the coins in profit, and strong enough not to be luck (12 tests at once). Costs 0.3% per trade. These coins survived until today, so the real past was a little worse.'+(r.bad.length?' Not loaded: '+esc(r.bad.join(', '))+'.':'')+'</div><button class="plb2" id="lcgo">Check again</button></div>';
+}
+function lcBind(){var b=$('lcgo');if(b)b.onclick=function(){lcRun()};
+  var two=function(el,txt,f){if(el)el.onclick=function(){if(!this.dataset.s){this.dataset.s=1;this.textContent=txt;return}f()}};
+  [].forEach.call(document.querySelectorAll('#lck .lcpr'),function(el){two(el,'Tap again: use it in the whole app',function(){primeOn(LC.res.rows[+el.dataset.i])})});two($('proff'),'Tap again to go back',primeOff);
+  var f=$('prfix');if(f)f.onclick=function(){lcPut(PRM.k);lcDraw()}}
+window.__lc={LC:LC,run:lcRun,trade:lcTrade,coin:lcCoin,stat:lcStat,replay:lcReplay,vers:lcVers,core:kuberCore,sim:btSim,K:K,prime:prime,on:primeOn,off:primeOff,lab:labCheck,log:labLog,btcm:BTCM,map:btcMap,name:lcName,w:lcWith,set:lcSet,scan:function(){return SC},draw:lcDraw};
+
 window.__lab={LAB:LAB,run:labRun,render:labRender,chk:labCheck,bta:function(){return BTA},btaUp:btaUpdate};
 
 /* ===== Forex / Stock Lab: separate paper test for Binance Futures TradFi contracts (own records, own proof meters) ===== */
@@ -3203,8 +3317,8 @@ function tlSave(){try{localStorage.setItem('cofr-labx',JSON.stringify({tr:TL.tr.
 function tlRow(e,TF){
   var tb=TFB[TF],iv=tb[0],f=tb[1],ms=MS[iv]*f,total=600,feePct=btFee(),ri=K.cap*K.risk/100;
   return btRetry(e,iv,f,total).then(function(d){
-    var core=kuberCore(d.bars,d.h4);if(!core)return null;
-    var sim=btSim(d.bars,feePct,d.coin),st=core.st,n=d.bars.length,last=d.bars[n-1].c,cs=btStats(sim.trades,ri);
+    var two=lcWith(prime()?PRM.prev.k:{},function(){var a=kuberCore(d.bars,d.h4);return a&&[a,btSim(d.bars,feePct,d.coin)]});if(!two)return null;
+    var core=two[0],sim=two[1],st=core.st,n=d.bars.length,last=d.bars[n-1].c,cs=btStats(sim.trades,ri);
     if(!st.active)return null;
     var eb=st.eBar,bE=d.bars[eb],q4,avv=0,cnt4=0;
     for(q4=Math.max(0,eb-20);q4<eb;q4++){avv+=d.bars[q4].v;cnt4++}avv=cnt4?avv/cnt4:0;
@@ -5865,7 +5979,7 @@ function openPls(){try{if(!PLO)buildPls();PLO.classList.add('show');var b=docume
 function jStreak(a){var d0=new Date();d0.setHours(0,0,0,0);var td=a.filter(function(t){return t.t>=d0.getTime()}),k=0;for(var i=td.length-1;i>=0;i--){if(jRoe(td[i])<=0)k++;else break}
  if(k>=3)return '<div class="rk-m bad"><b>'+k+' losses in a row today. Stop trading for today.</b> Losing streaks are when most big mistakes happen (revenge trades, more leverage). Come back tomorrow.</div>';
  if(k===2)return '<div class="rk-m warn">2 losses in a row today. One more and it is time to stop for the day.</div>';return ''}
-var BKEYS=['cofr-lab','cofr-labx','cofr-jrn','cofr-t3','cofr-att','cofr-rc','cofr-coins','cofr-rk','cofr-jl','cofr-rd','cofr-tw','cofr-vp'],BK=null,bkArm=0;
+var BKEYS=['cofr-lab','cofr-labx','cofr-jrn','cofr-t3','cofr-prime','cofr-att','cofr-rc','cofr-coins','cofr-rk','cofr-jl','cofr-rd','cofr-tw','cofr-vp'],BK=null,bkArm=0;
 function buildBkp(){var st=document.createElement('style');st.id='gxbkp-css';st.textContent=
  '#gxbkp{display:none;position:fixed;left:0;right:0;top:0;bottom:64px;z-index:61;flex-direction:column;background:var(--bg,#000);color:var(--fg,#e9edf5);font-family:var(--ui)}#gxbkp.show{display:flex}'+
  '#gxbkp .rk-h{display:flex;align-items:flex-end;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 18px) 18px 8px}#gxbkp .rk-h h2{margin:0;font:800 24px/1.1 var(--ui)}#gxbkp .rk-h small{display:block;margin-top:5px;font:500 12.5px var(--ui);color:var(--dim)}'+
@@ -6016,6 +6130,7 @@ function homeRender(){if(!HM)return;var T=[];try{T=(window.__lab.LAB.tr||[]).fil
   h+='<div class="hm-sec">Your paper test</div>';
   var gc=document.getElementById('gxc'),lim=gc?gc.textContent:'-';
   h+=hCard('Today · Crypto paper trades','<div class="hm-g">'+hStat(hR(tn),'Net result',hCol(tn))+hStat(st.open,'Open now')+hStat(td.length,'Closed today')+'</div><div class="hm-s">Loss limit left: '+hEsc(lim)+'</div>'+(corrText(T)?'<div class="hm-s" style="color:#f0a93b;margin-top:6px">'+hEsc(corrText(T))+'</div>':''));
+  try{var _pr=window.__lc&&window.__lc.prime();if(_pr)h+=hCard('\u2605 Prime strategy','<div style="font-weight:700;font-size:16px">'+window.__lc.name(_pr)+'</div><div class="hm-s">Passed on '+(_pr.tf==='1h'?'1h':'4h')+' candles. Paper trading only until 100 live trades agree.</div>')}catch(e){}
   h+=hCard('Proof meter · Crypto Lab','<div class="hm-big">'+st.n+' <small>of 100 closed trades</small></div>'+hBar(st.n/100)+'<div class="hm-eq">'+eqSvg(T)+'</div><div class="hm-g">'+hStat(st.n?Math.round(100*st.w/st.n)+'%':'-','Win rate')+hStat(hR(st.net),'Net after fees',hCol(st.net))+hStat(st.open,'Open')+'</div><div class="hm-v">'+hEsc(hVerdict(st))+'</div>');
   var cl=HMCL;
   if(cl===null)h+=hCard('Cloud Lab · runs without the app','<div class="hm-sk"></div>');
