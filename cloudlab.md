@@ -21,9 +21,9 @@ Only 3 closed trades. Too few to conclude anything. Need 30+, better 100+.
 | OPG | SELL | 3 | -0.57R |
 | TLM | SELL | 3 | -0.12R |
 | RVN | SELL | 4 | -0.13R |
-| KAITO | SELL | 3 | -0.28R |
-| DASH | SELL | 3 | -0.54R |
-| MEME | SELL | 3 | -0.34R |
+| KAITO | SELL | 3 | -0.25R |
+| DASH | SELL | 3 | -0.49R |
+| MEME | SELL | 3 | -0.32R |
 
 ## Closed (latest 30)
 
