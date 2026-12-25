@@ -1013,7 +1013,7 @@ function fs(n){return Math.round(n*FSZ*10)/10}
 var REST=['https://data-api.binance.vision','https://api.binance.com','https://api1.binance.com','https://api2.binance.com','https://api3.binance.com','https://api4.binance.com'],WSH=['wss://data-stream.binance.vision','wss://stream.binance.com:9443','wss://stream.binance.com:443'];
 var restI=0,wsI=0,ws=null,wsTimer=0,wsGen=0,histGen=0,bookTimer=0,lastMsg=0,wasOpen=false,wsFail=0,slowFeed=false,lastOpen=0;
 var book={arr:[],ref:1e-12};
-var STABLE={U:1,USDC:1,FDUSD:1,TUSD:1,USDP:1,DAI:1,BUSD:1,AEUR:1,EURI:1,EUR:1,USD1:1,XUSD:1,USDE:1,PYUSD:1,RLUSD:1,USDS:1,BFUSD:1,UST:1,GBP:1,TRY:1,BRL:1,ARS:1};
+var STABLE={U:1,RWUSD:1,USDC:1,FDUSD:1,TUSD:1,USDP:1,DAI:1,BUSD:1,AEUR:1,EURI:1,EUR:1,USD1:1,XUSD:1,USDE:1,PYUSD:1,RLUSD:1,USDS:1,BFUSD:1,UST:1,GBP:1,TRY:1,BRL:1,ARS:1};
 function nice(raw){var m=Math.pow(10,Math.floor(Math.log10(raw))),c=[5,2,1];for(var i=0;i<3;i++)if(c[i]*m<=raw*1.0001)return c[i]*m;return m}
 function setConn(t,cls){var c=$('conn');c.textContent=t;c.className='sim '+(cls||'')}
 function setInputsSLTP(){
@@ -1112,6 +1112,8 @@ function api(path,ms){
     start();
   });
 }
+/* the saved list, without coins that were taken off since it was saved */
+function coinSave(){var c=JSON.parse(localStorage.getItem('cofr-coins')||'null');return Array.isArray(c)?c.filter(function(e){return Array.isArray(e)&&!STABLE[e[1]]}).map(function(e,i){e[0]=i+1;return e}):null}
 function loadCoins(quiet){
   if(!quiet)setConn('Loading coins…');
   return api('/api/v3/ticker/24hr',30000).then(function(rows){
@@ -1123,7 +1125,7 @@ function loadCoins(quiet){
     if(!LIST.length)throw new Error('empty list');
     try{localStorage.setItem('cofr-coins',JSON.stringify(LIST))}catch(e){}
   }).catch(function(e){
-    var c=null;try{c=JSON.parse(localStorage.getItem('cofr-coins')||'null')}catch(x){}
+    var c=null;try{c=coinSave()}catch(x){}
     if(c&&c.length){if(!quiet){LIST=c;toast('Net is slow. Using your saved coin list.','bad')}return}
     throw e;
   });
@@ -3570,7 +3572,7 @@ function navCloseAll(){var _fl=$('flw');if(_fl&&!_fl.hidden)flShut();$('scr').hi
 var LAB={cfg:{min:3,tf:'all'},tr:[],chk:0};
 try{var _z=JSON.parse(localStorage.getItem('cofr-lab')||'null');if(_z&&Array.isArray(_z.tr)){LAB.tr=_z.tr.filter(function(t){return t&&typeof t==='object'&&(t.st!=='closed'||(typeof t.R==='number'&&isFinite(t.R)&&isFinite(t.t1)))});if(_z.cfg&&typeof _z.cfg==='object')LAB.cfg=_z.cfg}}catch(e){}
 function labSave(){try{localStorage.setItem('cofr-lab',JSON.stringify({cfg:LAB.cfg,tr:LAB.tr.slice(-400)}))}catch(e){}}
-var LABFEE=0.003,LABMAX=40,LABDAYS=7;
+var LABMINSL=0.004,LABFEE=0.003,LABMAX=40,LABDAYS=7;
 var LABSKIP={};
 function attNow(coin){try{var F=JSON.parse(localStorage.getItem('cofr-att')||'[]');if(!Array.isArray(F))return 0;var n=Date.now();return F.some(function(f){return f&&f.s===coin&&n-f.t<86400000})?1:0}catch(e){return 0}}
 var BTCT={bull:null,at:0,ok:0};
@@ -3600,6 +3602,7 @@ function labLog(){
     var px=r.px,risk=Math.abs(px-r.sl),rew=Math.abs(r.tp1-px);
     if(!(px>0)||!(risk>0)||!(rew>0))return;
     if(r.dir>0?(px<=r.sl||px>=r.tp1):(px>=r.sl||px<=r.tp1))return;
+    if(risk/px<LABMINSL)return;/* a stop this close costs more in fees than the stop itself: nobody can trade it */
     LAB.tr.push({bt:(BTCT.ok?(((r.dir>0)===BTCT.bull)?1:0):undefined),att:attNow(r.coin),key:key,sym:r.sym,coin:r.coin,tf:r.tf,dir:r.dir,e:px,sl:r.sl,tp:r.tp1,stars:st,score:r.score,ag:r.ag,t0:Date.now(),st:'open',last:px,pr:pr?1:undefined,xk:pr&&pr.x==='tr'?{sl:K.sl,tp1:K.tp1,tp2:K.tp2,trail:K.trail}:undefined});open++;added++;have[key]=1;
   });
   if(added)labSave();return added;
@@ -3695,7 +3698,7 @@ function labRender(){
   else{h+='<table><tr><th>Coin</th><th>Side</th><th>Stars</th><th>Result</th></tr>';cl.slice().reverse().slice(0,20).forEach(function(t){h+='<tr><td>'+esc(t.coin)+' <small style="color:#7d8896">'+esc(t.tf)+'</small></td><td class="'+(t.dir>0?'u':'d')+'">'+(t.dir>0?'BUY':'SELL')+'</td><td>'+(t.stars>=6?'\u2605'+t.stars:t.stars+'\u2605')+'</td><td class="'+(t.R>=0?'u':'d')+'">'+(t.R>=0?'+':'')+t.R.toFixed(2)+'R <small>'+esc(t.why)+'</small></td></tr>'});h+='</table>'}
   h+='</div>';h+=btaHTML();h+=corrCard(LAB.tr);h+=btcCard(cl);
   h+='<div class="plc"><h4>What gets logged</h4><div class="plf"><select id="plmin">'+[1,2,3,4,5,6,7].map(function(n){return '<option value="'+n+'"'+(LAB.cfg.min===n?' selected':'')+'>'+n+'\u2605 and above</option>'}).join('')+'</select><select id="pltf"><option value="all"'+(LAB.cfg.tf==='all'?' selected':'')+'>All timeframes</option><option value="4h"'+(LAB.cfg.tf==='4h'?' selected':'')+'>4h only</option>'+['1h','15m','5m'].map(function(t){return '<option value="'+t+'"'+(LAB.cfg.tf===t?' selected':'')+'>'+t+' only</option>'}).join('')+'</select></div>'+
-   '<div style="color:#7d8896;margin-top:6px">Each new fresh signal is entered at the current price with its own SL and first target. Closes fully at SL or target (SL first if both hit in one 15m candle). Fees and slippage 0.3% are included. 5m and 15m signals are logged too, but the 0.3% cost is large next to their small stops, so expect weaker results there. Max '+LABMAX+' open. Works only while you open the app; open it often.</div></div>';
+   '<div style="color:#7d8896;margin-top:6px">Each new fresh signal is entered at the current price with its own SL and first target. Closes fully at SL or target (SL first if both hit in one 15m candle). Fees and slippage 0.3% are included. A signal whose stop is less than 0.4% away is skipped, because the fees would be bigger than the stop. 5m and 15m signals are logged too, but the 0.3% cost is large next to their small stops, so expect weaker results there. Max '+LABMAX+' open. Works only while you open the app; open it often.</div></div>';
   h+='<button class="plb2" id="plclr">Clear all Lab trades</button>';
   el.innerHTML=h;
   $('plsub').textContent=LAB.chk?'Checked '+new Date(LAB.chk).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:false}):'Not checked yet';
@@ -4257,7 +4260,7 @@ function afterCoins(){
 }
 var SKEL='<div class="sk"></div><div class="sk"></div><div class="sk"></div>';
 function boot(){
-  var cached=null;try{cached=JSON.parse(localStorage.getItem('cofr-coins')||'null')}catch(e){}
+  var cached=null;try{cached=coinSave()}catch(e){}
   var top=!EMB.c&&window.parent===window;
   if(top&&!window.__booted){window.__booted=1;window.__wantScr=((window.__navSaved||'')==='sig');if(window.__wantScr){setNav('sig');$('scr').hidden=false;if(!SC.last){$('scrl').innerHTML=SKEL;$('scrsub').textContent='Opening…'}}}
   if(top&&cached&&cached.length>20){
