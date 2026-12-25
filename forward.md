@@ -1,12 +1,12 @@
 # Forward test (live paper trading, real Binance candles)
-Started 2026-12-17T08:12Z, running 8.5 days. 100 coins (list fixed at start). Fee 0.1% per side included, no slippage. Only trades that OPENED after the start count.
+Started 2026-12-17T08:12Z, running 8.7 days. 100 coins (list fixed at start). Fee 0.1% per side included, no slippage. Only trades that OPENED after the start count.
 Do NOT judge before ~50 closed trades per setting. Before that, any result is mostly luck.
 
 | Setting | TF | Trades | Win % | PF | Net R | Avg R |
 |---|---|---|---|---|---|---|
 | S3 hard SL 3 ATR | 1h | 62 | 38.7 | 0.42 | -22.6 | -0.364 |
-| S3 hard SL 3 ATR | 4h | 13 | 23.1 | 0.11 | -7.4 | -0.566 |
-| S3 hard SL 3 ATR | all | 75 | 36 | 0.36 | -29.9 | -0.399 |
+| S3 hard SL 3 ATR | 4h | 14 | 28.6 | 0.25 | -6.2 | -0.444 |
+| S3 hard SL 3 ATR | all | 76 | 36.8 | 0.39 | -28.8 | -0.379 |
 | S3 POC retest | 1h | 63 | 28.6 | 0.3 | -45 | -0.714 |
 | S3 POC retest | 4h | 15 | 13.3 | 0.05 | -13.5 | -0.903 |
 | S3 POC retest | all | 78 | 25.6 | 0.25 | -58.5 | -0.75 |
