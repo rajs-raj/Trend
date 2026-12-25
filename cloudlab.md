@@ -19,15 +19,15 @@ Only 3 closed trades. Too few to conclude anything. Need 30+, better 100+.
 | Coin | Side | Stars | Now |
 |---|---|---|---|
 | ZEC | BUY | 3 | +0.07R |
-| SKY | SELL | 3 | -0.38R |
-| ALLO | BUY | 4 | -0.35R |
-| ADA | SELL | 3 | -0.43R |
+| SKY | SELL | 3 | -0.37R |
+| ALLO | BUY | 4 | -0.34R |
+| ADA | SELL | 3 | -0.42R |
 | OPG | SELL | 3 | -0.68R |
 | TLM | SELL | 3 | -0.18R |
 | RVN | SELL | 4 | -0.27R |
 | KAITO | SELL | 3 | -0.40R |
-| DASH | SELL | 3 | -0.92R |
-| MEME | SELL | 3 | -0.41R |
+| DASH | SELL | 3 | -0.91R |
+| MEME | SELL | 3 | -0.38R |
 
 ## Closed (latest 30)
 
