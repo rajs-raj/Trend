@@ -594,16 +594,10 @@ async function runOnce() {
 // ---- main: one scan, or (LOOPMIN set) a scan every 5 minutes for up to LOOPMIN minutes, saving to GitHub after each scan ----
 const LOOPMIN = +(process.env.LOOPMIN || 0), STEPMIN = +(process.env.STEPMIN || 5);
 function sh(c) { return require('child_process').execSync(c, { stdio: 'pipe' }).toString(); }
-/* Rocket Singh's desk runs as its own program: if it fails or hangs, the scan and the alerts carry on */
-function rocketDesk() {
-  if (!fs.existsSync('rocketlab.js')) return;
-  try { console.log(require('child_process').execFileSync('node', ['rocketlab.js'], { timeout: 150000, stdio: 'pipe' }).toString().trim()); } catch (e) { console.log('rocket desk fail:', String(e.stderr || e.message).trim().slice(-200)); }
-}
 function saveToGit() {   // only used in loop mode; the normal run is saved by the workflow's own save step
   try {
     sh('git config user.name "scanner" && git config user.email "scanner@users.noreply.github.com"');
     sh('git add sent.json cloudlab.json cloudlab.md');
-    if (fs.existsSync('rocketlab.json')) try { sh('git add rocketlab.json rocketlab.md'); } catch (e) { console.log('rocket desk add fail'); }
     try { sh('git diff --cached --quiet'); return; } catch (e) {}
     sh('git commit -m "scan update"');
     for (let i = 0; i < 4; i++) { try { sh('git pull --rebase'); sh('git push'); return; } catch (e) { try { sh('git rebase --abort'); } catch (x) {} } }
@@ -620,7 +614,7 @@ function saveToGit() {   // only used in loop mode; the normal run is saved by t
   while (true) {
     const a = Date.now();
     try { await runOnce(); bad = 0; } catch (e) { bad++; console.log('scan failed:', e.message); }
-    rocketDesk(); n++; saveToGit();
+    n++; saveToGit();
     if (bad >= 5) { console.log('5 failed scans in a row, stopping'); process.exit(1); }
     const wait = Math.max(30000, STEPMIN * 60000 - (Date.now() - a));
     if (Date.now() + wait + 90000 > t0 + LOOPMIN * 60000) break;
