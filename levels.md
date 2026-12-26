@@ -1,91 +1,91 @@
 # Level Watch (paper test, no real money)
 
-Last run OK: 30 coins, 92 level events, 63 new paper trades.
+Last run OK: 30 coins, 92 level events, 50 new paper trades.
 
 Rules (fixed before testing, never tuned): levels = swing clusters, previous day/week high-low, high-volume prices. REJ = price touches a level and closes back away from it. BRK = a close beyond a level. Paper trade enters at the current price, stop 0.5 ATR beyond the level, target 1.5R, fee and slippage 0.3% included, closed at market after a time limit per timeframe. Trades with a stop tighter than 0.4% are not tracked (the fee would eat them).
 
 ## Verdict (all closed trades)
 
-Only 1006 closed trades on 6 different days. Too few to conclude anything. Need 100+ trades and 15+ different days.
+Only 1045 closed trades on 6 different days. Too few to conclude anything. Need 100+ trades and 15+ different days.
 
 | Group | Closed | Days | Win | Avg R | PF |
 |---|---|---|---|---|---|
-| **All** | 1006 | 6 | 33% | -0.43R | 0.49 |
-| 15m REJ | 248 | 6 | 33% | -0.52R | 0.43 |
-| 15m BRK | 120 | 6 | 29% | -0.64R | 0.35 |
-| 1h REJ | 240 | 6 | 36% | -0.33R | 0.57 |
-| 1h BRK | 152 | 6 | 30% | -0.47R | 0.44 |
-| 4h REJ | 137 | 6 | 40% | -0.13R | 0.80 |
-| 4h BRK | 109 | 6 | 26% | -0.50R | 0.40 |
+| **All** | 1045 | 6 | 33% | -0.43R | 0.48 |
+| 15m REJ | 262 | 6 | 32% | -0.53R | 0.42 |
+| 15m BRK | 125 | 6 | 30% | -0.63R | 0.35 |
+| 1h REJ | 255 | 6 | 36% | -0.34R | 0.56 |
+| 1h BRK | 155 | 6 | 30% | -0.47R | 0.44 |
+| 4h REJ | 138 | 6 | 40% | -0.14R | 0.79 |
+| 4h BRK | 110 | 6 | 25% | -0.50R | 0.39 |
 
-## Open (274)
+## Open (285)
 
 | Coin | TF | Event | Side | Now |
 |---|---|---|---|---|
-| ORCA | 4h | REJ | SELL | +0.00R |
-| ORCA | 4h | REJ | SELL | +0.00R |
-| INJ | 4h | BRK | SELL | +0.00R |
-| INJ | 4h | REJ | SELL | +0.00R |
-| WLD | 1h | REJ | SELL | -0.04R |
-| WLD | 1h | REJ | BUY | +0.09R |
-| AVAX | 15m | REJ | SELL | +0.00R |
-| ORCA | 15m | REJ | BUY | +0.00R |
-| ORCA | 15m | REJ | BUY | +0.00R |
-| MOVE | 4h | BRK | BUY | +0.00R |
-| MOVE | 1h | REJ | BUY | +0.00R |
-| ME | 15m | REJ | BUY | +0.00R |
-| MOVE | 15m | REJ | SELL | +0.00R |
-| HOME | 4h | REJ | SELL | +0.00R |
-| LTC | 4h | REJ | BUY | +0.01R |
+| INJ | 1h | REJ | SELL | +0.00R |
+| ID | 1h | REJ | SELL | +0.00R |
+| LINK | 15m | REJ | BUY | +0.02R |
+| WLD | 4h | REJ | SELL | +0.00R |
+| HOME | 4h | BRK | SELL | +0.00R |
+| WLD | 1h | REJ | SELL | +0.00R |
+| HOME | 1h | BRK | SELL | +0.00R |
+| ME | 15m | REJ | SELL | +0.00R |
+| LTC | 4h | REJ | SELL | +0.00R |
+| ORCA | 1h | REJ | SELL | -0.03R |
 | PEPE | 1h | REJ | SELL | +0.00R |
-| SUI | 4h | BRK | SELL | -0.01R |
-| SUI | 4h | REJ | SELL | -0.01R |
-| STRK | 4h | REJ | SELL | -0.01R |
-| STRK | 1h | REJ | SELL | -0.04R |
-| AT | 15m | BRK | SELL | +0.00R |
-| BNB | 4h | REJ | BUY | +0.01R |
-| BNB | 4h | REJ | BUY | +0.01R |
-| NEAR | 1h | BRK | SELL | +0.00R |
-| CATI | 1h | REJ | SELL | -0.01R |
-| BNB | 1h | REJ | SELL | -0.05R |
-| BNB | 1h | REJ | SELL | -0.05R |
-| NEAR | 15m | REJ | SELL | +0.00R |
-| CATI | 15m | REJ | SELL | -0.04R |
-| DOGE | 15m | REJ | SELL | +0.00R |
+| ORCA | 15m | REJ | SELL | -0.08R |
+| ORCA | 15m | REJ | BUY | +0.08R |
+| MOVE | 15m | REJ | SELL | -0.05R |
+| MOVE | 15m | REJ | BUY | +0.03R |
+| ENA | 4h | REJ | BUY | +0.00R |
+| UNI | 4h | REJ | BUY | +0.00R |
+| AT | 4h | BRK | BUY | +0.00R |
+| ENA | 1h | REJ | SELL | +0.00R |
+| ENA | 1h | REJ | SELL | +0.00R |
+| UNI | 1h | BRK | BUY | +0.00R |
+| AT | 15m | REJ | SELL | +0.00R |
+| AT | 15m | REJ | BUY | +0.00R |
+| HYPE | 1h | REJ | BUY | +0.00R |
+| CATI | 1h | REJ | SELL | +0.01R |
+| SUI | 15m | REJ | BUY | +0.00R |
+| STRK | 15m | BRK | BUY | +0.06R |
+| TAO | 4h | REJ | BUY | +0.01R |
+| TAO | 15m | BRK | BUY | +0.04R |
+| NEAR | 15m | REJ | BUY | +0.00R |
 
 ## Closed (latest 30)
 
 | Coin | TF | Event | Side | Result |
 |---|---|---|---|---|
-| CATI | 4h | REJ | BUY | -1.06R SL |
-| ARB | 1h | REJ | BUY | -1.29R SL |
-| WLD | 15m | BRK | SELL | -1.25R SL |
-| LINK | 1h | REJ | SELL | -1.27R SL |
-| LTC | 1h | REJ | BUY | +1.14R TP |
-| UNI | 15m | REJ | BUY | +1.04R TP |
-| STRK | 15m | REJ | SELL | +1.14R TP |
-| ETH | 1h | REJ | BUY | +0.99R TP |
-| ETH | 1h | REJ | BUY | +0.99R TP |
-| XRP | 15m | REJ | SELL | -1.52R SL |
-| ARB | 15m | BRK | SELL | +1.11R TP |
-| TAO | 1h | REJ | SELL | -1.18R SL |
-| ENA | 15m | REJ | BUY | -1.51R SL |
-| NEAR | 1h | REJ | BUY | -1.18R SL |
-| ADA | 15m | REJ | BUY | -1.51R SL |
-| NEAR | 15m | REJ | SELL | +1.23R TP |
-| LTC | 15m | REJ | SELL | -1.61R SL |
-| SUI | 1h | REJ | BUY | -1.33R SL |
-| SUI | 1h | REJ | BUY | -1.33R SL |
-| LINK | 1h | REJ | BUY | +1.02R TP |
-| ARB | 15m | REJ | BUY | +1.10R TP |
-| AAVE | 15m | REJ | SELL | +0.94R TP |
-| WLD | 1h | BRK | BUY | -1.11R SL |
-| LINK | 1h | BRK | BUY | -1.28R SL |
-| LINK | 1h | REJ | BUY | -1.28R SL |
-| LINK | 15m | REJ | BUY | -1.40R SL |
-| HOME | 1h | REJ | SELL | +1.45R TP |
-| HOME | 1h | REJ | SELL | +1.45R TP |
-| SUPER | 15m | BRK | SELL | +1.38R TP |
-| SUPER | 15m | BRK | SELL | +1.10R TP |
+| WLD | 1h | REJ | BUY | -1.34R SL |
+| AVAX | 15m | REJ | SELL | -1.53R SL |
+| ORCA | 15m | REJ | BUY | +1.31R TP |
+| ORCA | 15m | REJ | BUY | +1.31R TP |
+| MOVE | 4h | BRK | BUY | -1.08R SL |
+| MOVE | 1h | REJ | BUY | -1.05R SL |
+| ME | 15m | REJ | BUY | -1.17R SL |
+| STRK | 1h | REJ | SELL | -1.19R SL |
+| AT | 15m | BRK | SELL | -1.11R SL |
+| BNB | 1h | REJ | SELL | -1.73R SL |
+| BNB | 1h | REJ | SELL | -1.73R SL |
+| CATI | 15m | REJ | SELL | -1.09R SL |
+| DOGE | 15m | REJ | SELL | -1.62R SL |
+| ZEC | 15m | BRK | SELL | +0.76R TP |
+| ZEC | 15m | REJ | SELL | +0.76R TP |
+| AVAX | 1h | REJ | SELL | -1.50R SL |
+| HOME | 15m | REJ | BUY | -1.10R SL |
+| UNI | 1h | BRK | SELL | -1.40R SL |
+| ORCA | 1h | BRK | SELL | -1.09R SL |
+| WLD | 15m | BRK | SELL | +1.26R TP |
+| WLD | 15m | REJ | SELL | +1.26R TP |
+| PEPE | 15m | BRK | SELL | -1.59R SL |
+| PEPE | 15m | REJ | SELL | -1.59R SL |
+| UNI | 15m | REJ | SELL | -1.40R SL |
+| INJ | 15m | REJ | SELL | -1.54R SL |
+| LINK | 15m | REJ | SELL | -1.66R SL |
+| LINK | 15m | REJ | SELL | -1.66R SL |
+| ADA | 1h | REJ | SELL | -1.45R SL |
+| AT | 1h | REJ | SELL | -1.09R SL |
+| AAVE | 1h | REJ | SELL | -1.28R SL |
 
 Levels are NOT proven to work. No real money until 100+ closed trades are profitable after fees.
