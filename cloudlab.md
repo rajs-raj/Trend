@@ -20,13 +20,13 @@ Only 4 closed trades. Too few to conclude anything. Need 30+, better 100+.
 |---|---|---|---|
 | ZEC | BUY | 3 | -0.03R |
 | SKY | SELL | 3 | -0.26R |
-| ALLO | BUY | 4 | -0.15R |
+| ALLO | BUY | 4 | -0.14R |
 | ADA | SELL | 3 | +0.07R |
 | OPG | SELL | 3 | -0.60R |
-| TLM | SELL | 3 | -0.04R |
-| RVN | SELL | 4 | -0.13R |
-| KAITO | SELL | 3 | -0.32R |
-| MEME | SELL | 3 | -0.14R |
+| TLM | SELL | 3 | -0.03R |
+| RVN | SELL | 4 | -0.12R |
+| KAITO | SELL | 3 | -0.33R |
+| MEME | SELL | 3 | -0.13R |
 
 ## Closed (latest 30)
 
