@@ -26,7 +26,7 @@ Only 4 closed trades. Too few to conclude anything. Need 30+, better 100+.
 | TLM | SELL | 3 | -0.01R |
 | RVN | SELL | 4 | +0.04R |
 | KAITO | SELL | 3 | -0.22R |
-| MEME | SELL | 3 | -0.16R |
+| MEME | SELL | 3 | -0.14R |
 
 ## Closed (latest 30)
 
