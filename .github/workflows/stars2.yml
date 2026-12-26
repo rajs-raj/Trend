@@ -1,0 +1,26 @@
+name: stars2
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  stars2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Test which checks really help stars
+        run: node stars2.js
+        env:
+          NEW: "100"
+          SKIP: "140"
+      - name: Save result
+        run: |
+          git config user.name "scanner"
+          git config user.email "scanner@users.noreply.github.com"
+          git add stars2.md
+          git commit -m "stars2 result" || echo "nothing to save"
+          for i in 1 2 3 4; do git pull --rebase && git push && break || sleep 6; done
