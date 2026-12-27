@@ -22,8 +22,8 @@ Only 4 closed trades. Too few to conclude anything. Need 30+, better 100+.
 | ANIME | SELL | 3 | +0.13R |
 | ME | SELL | 3 | +0.16R |
 | ZEC | BUY | 3 | +0.17R |
-| SKY | SELL | 3 | -0.44R |
-| ALLO | BUY | 4 | +0.03R |
+| SKY | SELL | 3 | -0.43R |
+| ALLO | BUY | 4 | +0.04R |
 | ADA | SELL | 3 | +0.15R |
 | OPG | SELL | 3 | -0.27R |
 | TLM | SELL | 3 | -0.03R |
