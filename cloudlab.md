@@ -21,14 +21,14 @@ Only 4 closed trades. Too few to conclude anything. Need 30+, better 100+.
 | BARD | BUY | 4 | +0.00R |
 | ANIME | SELL | 3 | +0.00R |
 | ME | SELL | 3 | +0.03R |
-| ZEC | BUY | 3 | +0.00R |
-| SKY | SELL | 3 | -0.37R |
-| ALLO | BUY | 4 | +0.05R |
-| ADA | SELL | 3 | +0.07R |
-| OPG | SELL | 3 | -0.36R |
-| TLM | SELL | 3 | +0.03R |
+| ZEC | BUY | 3 | +0.01R |
+| SKY | SELL | 3 | -0.38R |
+| ALLO | BUY | 4 | +0.01R |
+| ADA | SELL | 3 | +0.06R |
+| OPG | SELL | 3 | -0.38R |
+| TLM | SELL | 3 | +0.01R |
 | RVN | SELL | 4 | +0.06R |
-| KAITO | SELL | 3 | +0.00R |
+| KAITO | SELL | 3 | -0.01R |
 | MEME | SELL | 3 | -0.27R |
 
 ## Closed (latest 30)
