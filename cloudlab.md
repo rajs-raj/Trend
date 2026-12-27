@@ -18,18 +18,18 @@ Only 4 closed trades. Too few to conclude anything. Need 30+, better 100+.
 
 | Coin | Side | Stars | Now |
 |---|---|---|---|
-| BARD | BUY | 4 | -0.04R |
-| ANIME | SELL | 3 | -0.02R |
+| BARD | BUY | 4 | -0.11R |
+| ANIME | SELL | 3 | -0.04R |
 | ME | SELL | 3 | +0.06R |
 | ZEC | BUY | 3 | +0.05R |
 | SKY | SELL | 3 | -0.38R |
-| ALLO | BUY | 4 | +0.07R |
+| ALLO | BUY | 4 | +0.09R |
 | ADA | SELL | 3 | +0.03R |
-| OPG | SELL | 3 | -0.40R |
-| TLM | SELL | 3 | +0.02R |
-| RVN | SELL | 4 | +0.03R |
-| KAITO | SELL | 3 | -0.07R |
-| MEME | SELL | 3 | -0.29R |
+| OPG | SELL | 3 | -0.41R |
+| TLM | SELL | 3 | -0.03R |
+| RVN | SELL | 4 | +0.01R |
+| KAITO | SELL | 3 | -0.05R |
+| MEME | SELL | 3 | -0.30R |
 
 ## Closed (latest 30)
 
