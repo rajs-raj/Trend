@@ -18,15 +18,15 @@ Only 7 closed trades. Too few to conclude anything. Need 30+, better 100+.
 
 | Coin | Side | Stars | Now |
 |---|---|---|---|
-| BEL | BUY | 4 | -0.78R |
-| BARD | BUY | 4 | -0.17R |
-| ME | SELL | 3 | +0.44R |
-| ZEC | BUY | 3 | -0.23R |
-| SKY | SELL | 3 | -0.48R |
-| ALLO | BUY | 4 | -0.14R |
-| OPG | SELL | 3 | -0.02R |
+| BEL | BUY | 4 | -0.47R |
+| BARD | BUY | 4 | -0.18R |
+| ME | SELL | 3 | +0.43R |
+| ZEC | BUY | 3 | -0.24R |
+| SKY | SELL | 3 | -0.47R |
+| ALLO | BUY | 4 | -0.15R |
+| OPG | SELL | 3 | +0.04R |
 | TLM | SELL | 3 | +0.27R |
-| KAITO | SELL | 3 | +0.27R |
+| KAITO | SELL | 3 | +0.26R |
 | MEME | SELL | 3 | -0.16R |
 
 ## Closed (latest 30)
