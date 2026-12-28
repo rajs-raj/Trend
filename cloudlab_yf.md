@@ -4,11 +4,11 @@ Last run OK: 12 Forex/Commodity and 20 Stock symbols scanned. Stocks trade only 
 
 ## Forex
 
-Only 0 closed trades. Too few to conclude anything. Need 100+, and many trades are related (stocks move together).
+Only 1 closed trade. Too few to conclude anything. Need 100+, and many trades are related (stocks move together).
 
 | Closed | Win | Avg R | PF | Open |
 |---|---|---|---|---|
-| 0 | - | - | - | 1 |
+| 1 | 100% | +0.15 | inf | 0 |
 
 ## Stock
 
