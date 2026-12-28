@@ -20,11 +20,11 @@ Only 11 closed trades. Too few to conclude anything. Need 30+, better 100+.
 |---|---|---|---|
 | BEL | BUY | 3 | -0.85R |
 | HYPER | BUY | 4 | -0.45R |
-| ZEC | BUY | 3 | -0.01R |
-| SKY | SELL | 3 | -0.42R |
+| ZEC | BUY | 3 | +0.00R |
+| SKY | SELL | 3 | -0.40R |
 | ALLO | BUY | 4 | -0.23R |
 | OPG | SELL | 3 | +0.11R |
-| TLM | SELL | 3 | +0.35R |
+| TLM | SELL | 3 | +0.37R |
 | KAITO | SELL | 3 | +0.25R |
 
 ## Closed (latest 30)
