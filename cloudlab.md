@@ -2,7 +2,7 @@
 
 ## Verdict summary
 
-Only 16 closed trades. Too few to conclude anything. Need 30+, better 100+.
+Only 17 closed trades. Too few to conclude anything. Need 30+, better 100+.
 
 4h Trend signals only, 3 stars and above, fee and slippage 0.3% included. Runs on GitHub, the app can stay closed.
 
@@ -11,20 +11,19 @@ Only 16 closed trades. Too few to conclude anything. Need 30+, better 100+.
 | Stars | Trades | Win | Avg R | PF |
 |---|---|---|---|---|
 | 4 stars | 8 | 88% | +0.17R | 2.36 |
-| 3 stars | 8 | 63% | -0.09R | 0.76 |
-| **All** | 16 | 75% | +0.04R | 1.16 |
+| 3 stars | 9 | 67% | -0.03R | 0.92 |
+| **All** | 17 | 76% | +0.07R | 1.28 |
 
-## Open (7)
+## Open (6)
 
 | Coin | Side | Stars | Now |
 |---|---|---|---|
-| STRK | BUY | 3 | +0.00R |
-| ZEC | BUY | 3 | +0.31R |
-| SKY | SELL | 3 | -0.20R |
+| STRK | BUY | 3 | +0.21R |
+| SKY | SELL | 3 | -0.23R |
 | ALLO | BUY | 4 | -0.27R |
-| OPG | SELL | 3 | +0.19R |
-| TLM | SELL | 3 | +0.27R |
-| KAITO | SELL | 3 | +0.20R |
+| OPG | SELL | 3 | +0.15R |
+| TLM | SELL | 3 | +0.23R |
+| KAITO | SELL | 3 | +0.14R |
 
 ## Closed (latest 30)
 
@@ -39,6 +38,7 @@ Only 16 closed trades. Too few to conclude anything. Need 30+, better 100+.
 | BARD | BUY | 4 | +0.40R TP |
 | ANIME | SELL | 3 | +0.45R TP |
 | ME | SELL | 3 | +0.50R TP |
+| ZEC | BUY | 3 | +0.48R TP |
 | ADA | SELL | 3 | +0.44R TP |
 | RVN | SELL | 4 | +0.50R TP |
 | DASH | SELL | 3 | -1.03R SL |
