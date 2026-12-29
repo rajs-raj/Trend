@@ -18,14 +18,14 @@ Only 12 closed trades. Too few to conclude anything. Need 30+, better 100+.
 
 | Coin | Side | Stars | Now |
 |---|---|---|---|
-| AEVO | BUY | 4 | -0.39R |
-| BEL | BUY | 3 | -0.83R |
-| ZEC | BUY | 3 | +0.08R |
-| SKY | SELL | 3 | -0.26R |
+| AEVO | BUY | 4 | -0.31R |
+| BEL | BUY | 3 | -0.82R |
+| ZEC | BUY | 3 | +0.07R |
+| SKY | SELL | 3 | -0.24R |
 | ALLO | BUY | 4 | -0.19R |
-| OPG | SELL | 3 | +0.14R |
+| OPG | SELL | 3 | +0.18R |
 | TLM | SELL | 3 | +0.28R |
-| KAITO | SELL | 3 | +0.04R |
+| KAITO | SELL | 3 | +0.08R |
 
 ## Closed (latest 30)
 
