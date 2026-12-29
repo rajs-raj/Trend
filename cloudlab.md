@@ -18,9 +18,9 @@ Only 12 closed trades. Too few to conclude anything. Need 30+, better 100+.
 
 | Coin | Side | Stars | Now |
 |---|---|---|---|
-| BEL | BUY | 3 | -0.87R |
+| BEL | BUY | 3 | -0.88R |
 | ZEC | BUY | 3 | +0.18R |
-| SKY | SELL | 3 | -0.36R |
+| SKY | SELL | 3 | -0.39R |
 | ALLO | BUY | 4 | -0.26R |
 | OPG | SELL | 3 | +0.13R |
 | TLM | SELL | 3 | +0.25R |
