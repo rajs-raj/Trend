@@ -14,14 +14,15 @@ Only 15 closed trades. Too few to conclude anything. Need 30+, better 100+.
 | 3 stars | 8 | 63% | -0.09R | 0.76 |
 | **All** | 15 | 73% | +0.04R | 1.16 |
 
-## Open (6)
+## Open (7)
 
 | Coin | Side | Stars | Now |
 |---|---|---|---|
+| BANANA | BUY | 4 | +0.00R |
 | ZEC | BUY | 3 | +0.06R |
-| SKY | SELL | 3 | -0.22R |
-| ALLO | BUY | 4 | -0.34R |
-| OPG | SELL | 3 | +0.04R |
+| SKY | SELL | 3 | -0.21R |
+| ALLO | BUY | 4 | -0.22R |
+| OPG | SELL | 3 | +0.05R |
 | TLM | SELL | 3 | +0.33R |
 | KAITO | SELL | 3 | +0.07R |
 
