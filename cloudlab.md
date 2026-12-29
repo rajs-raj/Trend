@@ -20,12 +20,12 @@ Only 12 closed trades. Too few to conclude anything. Need 30+, better 100+.
 |---|---|---|---|
 | AEVO | BUY | 4 | +0.00R |
 | BEL | BUY | 3 | -0.79R |
-| ZEC | BUY | 3 | +0.11R |
-| SKY | SELL | 3 | -0.27R |
-| ALLO | BUY | 4 | -0.20R |
-| OPG | SELL | 3 | +0.14R |
-| TLM | SELL | 3 | +0.28R |
-| KAITO | SELL | 3 | +0.02R |
+| ZEC | BUY | 3 | +0.08R |
+| SKY | SELL | 3 | -0.28R |
+| ALLO | BUY | 4 | -0.21R |
+| OPG | SELL | 3 | +0.13R |
+| TLM | SELL | 3 | +0.29R |
+| KAITO | SELL | 3 | +0.06R |
 
 ## Closed (latest 30)
 
