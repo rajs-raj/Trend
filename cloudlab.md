@@ -2,7 +2,7 @@
 
 ## Verdict summary
 
-Only 17 closed trades. Too few to conclude anything. Need 30+, better 100+.
+Only 18 closed trades. Too few to conclude anything. Need 30+, better 100+.
 
 4h Trend signals only, 3 stars and above, fee and slippage 0.3% included. Runs on GitHub, the app can stay closed.
 
@@ -10,26 +10,26 @@ Only 17 closed trades. Too few to conclude anything. Need 30+, better 100+.
 
 | Stars | Trades | Win | Avg R | PF |
 |---|---|---|---|---|
-| 4 stars | 8 | 88% | +0.17R | 2.36 |
+| 4 stars | 9 | 89% | +0.16R | 2.40 |
 | 3 stars | 9 | 67% | -0.03R | 0.92 |
-| **All** | 17 | 76% | +0.07R | 1.28 |
+| **All** | 18 | 78% | +0.07R | 1.29 |
 
-## Open (7)
+## Open (6)
 
 | Coin | Side | Stars | Now |
 |---|---|---|---|
-| CETUS | BUY | 4 | -0.07R |
-| STRK | BUY | 3 | +0.00R |
-| SKY | SELL | 3 | -0.20R |
-| ALLO | BUY | 4 | -0.27R |
-| OPG | SELL | 3 | +0.17R |
-| TLM | SELL | 3 | +0.23R |
+| STRK | BUY | 3 | +0.03R |
+| SKY | SELL | 3 | -0.21R |
+| ALLO | BUY | 4 | -0.25R |
+| OPG | SELL | 3 | +0.18R |
+| TLM | SELL | 3 | +0.25R |
 | KAITO | SELL | 3 | +0.16R |
 
 ## Closed (latest 30)
 
 | Coin | Side | Stars | Result |
 |---|---|---|---|
+| CETUS | BUY | 4 | +0.05R TP |
 | BANANA | BUY | 4 | +0.02R TP |
 | MEME | BUY | 4 | +0.51R TP |
 | AEVO | BUY | 4 | +0.05R TP |
