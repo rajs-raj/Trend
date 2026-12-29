@@ -23,7 +23,7 @@ Only 15 closed trades. Too few to conclude anything. Need 30+, better 100+.
 | ALLO | BUY | 4 | -0.31R |
 | OPG | SELL | 3 | +0.09R |
 | TLM | SELL | 3 | +0.32R |
-| KAITO | SELL | 3 | +0.02R |
+| KAITO | SELL | 3 | +0.04R |
 
 ## Closed (latest 30)
 
