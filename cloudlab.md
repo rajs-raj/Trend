@@ -6,6 +6,8 @@ Only 21 closed trades. Too few to conclude anything. Need 30+, better 100+.
 
 4h Trend signals only, 3 stars and above, fee and slippage 0.3% included. Runs on GitHub, the app can stay closed.
 
+Rule: one third closes at each of 3 targets (1R, 2R, 3R). After TP1 the stop moves to entry. No trade under this rule has closed yet.
+
 ## Results by stars (closed)
 
 | Stars | Trades | Win | Avg R | PF |
@@ -19,12 +21,12 @@ Only 21 closed trades. Too few to conclude anything. Need 30+, better 100+.
 | Coin | Side | Stars | Now |
 |---|---|---|---|
 | SAGA | SELL | 3 | +0.03R |
-| CRCLB | SELL | 3 | +0.16R |
-| SUPER | SELL | 3 | +0.04R |
-| YB | BUY | 3 | -0.09R |
+| CRCLB | SELL | 3 | +0.15R |
+| SUPER | SELL | 3 | +0.05R |
+| YB | BUY | 3 | -0.08R |
 | SKY | SELL | 3 | -0.23R |
 | ALLO | BUY | 4 | -0.17R |
-| OPG | SELL | 3 | -0.13R |
+| OPG | SELL | 3 | -0.12R |
 | TLM | SELL | 3 | +0.10R |
 
 ## Closed (latest 30)
