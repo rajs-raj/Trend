@@ -3625,6 +3625,8 @@ var NAVCUR='sig';
 var NAVSTK=[],NAVBK=0;
 function setNav(k){var bn=$('bnav');if(!bn)return;if(!NAVBK&&k!==NAVCUR&&k!=='tools'&&NAVCUR!=='tools'){if(NAVSTK[NAVSTK.length-1]!==NAVCUR)NAVSTK.push(NAVCUR);if(NAVSTK.length>20)NAVSTK.shift()}NAVCUR=k;if(k!=='tools')window.__navPrev=k;try{if(k!=='tools')sessionStorage.setItem('cofr-nav',k)}catch(e){}[].forEach.call(bn.children,function(b){b.classList.toggle('on',b.dataset.n===k||(k==='bt'&&b.dataset.n==='tools'))})}
 function backFromTools(){var pv=window.__navPrev,b=null;if(pv==='home'&&window.__openHome){window.__openHome();return}if(pv==='bt'){var _bt=$('btbtn');if(_bt){navCloseAll();setNav('bt');_bt.click();return}}try{if(pv&&pv!=='tools')b=$('bnav').querySelector('[data-n="'+pv+'"]')}catch(e){}if(!b){try{b=$('bnav').querySelector('[data-n="chart"]')}catch(e){}}if(b)b.click();else setNav('chart')}
+/* open the main chart on a coin and timeframe (used by the Huge Move Signals tab); the main chart has its own TFS list, labels like 4h, 1D, 1W */
+window.__chartOpen=function(sym,iv){var z=-1,ix=-1,q;for(q=0;q<TFS.length;q++)if(String(TFS[q][0]).toLowerCase()===String(iv).toLowerCase())z=q;if(z<0){var m=/^(\d+)([mhdw])$/i.exec(String(iv)),sc=m?(+m[1])*({m:60,h:3600,d:86400,w:604800}[m[2].toLowerCase()]):0,bd=1e12;if(sc)for(q=0;q<TFS.length;q++){var df=Math.abs(TFS[q][1]-sc);if(TFS[q][1]>=60&&df<bd){bd=df;z=q}}}for(q=0;q<LIST.length;q++)if(LIST[q][4]===sym){ix=q;break}if(ix<0)return false;navCloseAll();if(z>=0&&z!==TFI)setTF(z);selectCoin(ix);setNav('chart');return true};
 function navCloseAll(){if(window.hmHide)hmHide();var _fl=$('flw');if(_fl&&!_fl.hidden)flShut();var _rw=$('rwp');if(_rw&&!_rw.hidden)rwShut();$('scr').hidden=true;var _pl=$('plab');if(_pl)_pl.hidden=true;var _pf=$('pfs');if(_pf)_pf.hidden=true;['mv','btp','drawer','kset','picker'].forEach(function(id){var e=$(id);if(e)e.hidden=true});['mvbtn','btbtn','tr','kcfg'].forEach(function(id){$(id).classList.remove('on')});document.body.classList.remove('sheet')}
 
 /* ===== Paper Lab: fake-money forward test of the app's own signals ===== */
@@ -4664,6 +4666,7 @@ function backTop(){
   var ids=['mv','btp','kset','drawer','picker'];
   for(var i=0;i<ids.length;i++){var e=g(ids[i]);if(e&&!e.hidden){navCloseAll();setNav('chart');return ids[i]}}
   if(document.body.classList.contains('sheet')){document.body.classList.remove('sheet');try{if(NAVCUR==='tools')backFromTools();else setNav(NAVCUR)}catch(e){setNav('chart')}return 'sheet'}
+  if(g('hmp')&&!g('hmp').hidden&&window.__hmBack&&window.__hmBack())return 'hmview';
   /* back = return to the page the user came from (like a browser history) */
   while(NAVSTK.length&&NAVSTK[NAVSTK.length-1]===NAVCUR)NAVSTK.pop();
   if(NAVSTK.length){var pv=NAVSTK.pop();NAVBK=1;try{
@@ -7214,7 +7217,7 @@ SEC.forEach(function(s){html+='<div class="gt-t">'+s[0]+'</div><div class="gt-c"
   var k=rows.length;rows.push(r);
   var imp=r[0]==='@bkp';html+='<button class="gt-r'+(imp?' gt-imp':'')+'" type="button" data-k="'+k+'"><span class="gt-i">'+ico(r[1])+'</span><span class="gt-x2"><b>'+r[2]+(imp?'<span class="gt-bdg">IMPORTANT</span>':'')+'</b><small>'+r[3]+'</small></span>'+
    (r[4]==='sw'||r[4]==='sw2'||r[4]==='swls'?'<span class="gt-sw"></span>':r[4]==='val'?'<span class="gt-v"></span>':'<span class="gt-go">'+ico('chev')+'</span>')+'</button>'});html+='</div>'});
-html+='<div class="gt-f">Build gx103<br>'+(window.__bootLine?window.__bootLine():'')+'Trend is a research tool. Paper-test only, not financial advice.<br>No real money until the Lab shows proof.</div></div>';
+html+='<div class="gt-f">Build gx105<br>'+(window.__bootLine?window.__bootLine():'')+'Trend is a research tool. Paper-test only, not financial advice.<br>No real money until the Lab shows proof.</div></div>';
 P.innerHTML=html;document.body.appendChild(P);
 var DP2=null;window.addEventListener('beforeinstallprompt',function(e){DP2=e});window.addEventListener('appinstalled',function(){DP2=null;try{sync()}catch(x){}});
 function attOff(){try{return JSON.parse(localStorage.getItem('cofr-att-off'))===true}catch(e){return false}}
@@ -7780,7 +7783,7 @@ function $h(id){return document.getElementById(id)}
 /* ---------- screen ---------- */
 function build(){
   var b=$h('hmb');if(!b)return;
-  b.innerHTML='<div class="hmtabs" id="hmtabs"><button data-v="rk" class="on">Ranking</button><button data-v="dt">Chart</button></div><div id="hmrk"></div><div id="hmdt" hidden><div class="hmrow"><select id="hmcoin" aria-label="Coin"></select><span class="k" style="color:#7d8896">Huge &ge;</span><input id="hmth" type="number" inputmode="decimal" step="any" min="0.1" max="500" aria-label="Huge move percent"><span style="color:#7d8896">%</span><button class="btn" id="hmthr">Default</button></div>'
+  b.innerHTML='<div class="hmtabs" id="hmtabs"><button data-v="rk" class="on">Ranking</button><button data-v="dt">Chart</button><button data-v="sg">Signals</button></div><div id="hmrk"></div><div id="hmsg" hidden></div><div id="hmdt" hidden><div class="hmrow"><select id="hmcoin" aria-label="Coin"></select><span class="k" style="color:#7d8896">Huge &ge;</span><input id="hmth" type="number" inputmode="decimal" step="any" min="0.1" max="500" aria-label="Huge move percent"><span style="color:#7d8896">%</span><button class="btn" id="hmthr">Default</button></div>'
    +'<div class="hmtf" id="hmtf"></div>'
    +'<div id="hmcvw"><canvas id="hmcv"></canvas></div>'
    +'<div class="hmc" id="hmsum"></div>'
@@ -7803,6 +7806,11 @@ function build(){
     var f=e.target.closest('button[data-f]');if(f){RK.filter=f.dataset.f;RK.rend=0;rkRender();return}
     var c=e.target.closest('.rkc');if(!c)return;var s=c.dataset.s,t=c.dataset.t;
     if(/^[A-Z0-9]{4,20}$/.test(s)&&TFS.some(function(x){return x[1]===t})){HM.sym=s;HM.tf=t;HM.bars=[];save();setView('dt')}};
+  $h('hmsg').onkeydown=function(e){if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('rkc')){e.preventDefault();e.target.click()}};
+  $h('hmsg').onclick=function(e){
+    var c=e.target.closest('.rkc');if(!c)return;var sy=c.dataset.s,t=c.dataset.t;
+    try{if(window.__chartOpen&&window.__chartOpen(sy,t))return}catch(x){}
+    if(/^[A-Z0-9]{4,20}$/.test(sy)&&TFS.some(function(x){return x[1]===t})){HM.sym=sy;HM.tf=t;HM.bars=[];save();setView('dt')}};
   HM.built=true;
 }
 function coins(){
@@ -8061,7 +8069,7 @@ function rsgCheck(r){
       var st=core&&core.st,on=!!(st&&st.active&&st.eObj&&!core.warm);
       var dist=on?(st.dist>0?st.dist:(Math.abs(st.avgEnt-st.sl)||0)):0,rr=on&&dist>0?(px-st.avgEnt)*st.dir/dist:0;
       if(!(rr===rr)||Math.abs(rr)>60)rr=0;
-      RSG.m[key]={at:Date.now(),on:on,dir:on?st.dir:0,r:rr,hit:on&&st.lad?st.lad.hit:(on&&st.hit?st.hit:0)};
+      RSG.m[key]={at:Date.now(),on:on,dir:on?st.dir:0,r:rr,hit:on&&st.lad?st.lad.hit:(on&&st.hit?st.hit:0),sym:sym,iv:iv,score:r.score,q:r.q,qc:r.qc};
     });
   }).catch(function(e){if(e&&e.cool){delete RSG.m[key];return}RSG.m[key]={at:Date.now(),err:1}});
 }
@@ -8073,7 +8081,7 @@ function rsgRun(){
   if(!todo.length)return;
   RSG.busy=true;RSG.t=Date.now();
   (function next(i){
-    if(i>=todo.length||Date.now()<COOL||(HM.view!=='rk')||$h('hmp').hidden){RSG.busy=false;return}
+    if(i>=todo.length||Date.now()<COOL||(HM.view!=='rk'&&HM.view!=='sg')||$h('hmp').hidden){RSG.busy=false;return}
     RSG.t=Date.now();
     rsgCheck(todo[i]).then(function(){try{rsgPaint(todo[i])}catch(e){}setTimeout(function(){next(i+1)},700)},function(){RSG.busy=false});
   })(0);
@@ -8111,22 +8119,38 @@ function rkRender(){
   setTimeout(rsgRun,50);
 }
 function setView(v){
-  HM.view=v==='dt'?'dt':'rk';
-  var rk=$h('hmrk'),dt=$h('hmdt');if(rk)rk.hidden=HM.view!=='rk';if(dt)dt.hidden=HM.view!=='dt';
+  var nv=v==='dt'?'dt':v==='sg'?'sg':'rk';if(HM.view&&HM.view!==nv&&!HM.bk)HM.pv=HM.view;HM.bk=0;
+  HM.view=nv;
+  var rk=$h('hmrk'),dt=$h('hmdt'),sgp=$h('hmsg');if(rk)rk.hidden=HM.view!=='rk';if(dt)dt.hidden=HM.view!=='dt';if(sgp)sgp.hidden=HM.view!=='sg';
+  clearInterval(HM.sgt);HM.sgt=0;
   [].forEach.call(document.querySelectorAll('#hmtabs button'),function(b){b.classList.toggle('on',b.dataset.v===HM.view)});
   var bb=$h('hmb');if(bb)bb.scrollTop=0;
-  if(HM.view==='rk'){rkRun();rkRender()}else{coins();syncUi();draw();load()}
+  if(HM.view==='rk'){rkRun();rkRender()}else if(HM.view==='sg'){rkRun();sgRender();HM.sgt=setInterval(function(){try{if($h('hmp').hidden||HM.view!=='sg'){clearInterval(HM.sgt);HM.sgt=0;return}rsgRun();sgRender()}catch(e){}},3000)}else{coins();syncUi();draw();load()}
+}
+/* ---------- Signals tab: coins from the ranking that have an open signal right now ---------- */
+function sgRender(){
+  var el=$h('hmsg');if(!el)return;
+  var now=Date.now(),rows=[],chk=0;
+  for(var k in RSG.m){var e=RSG.m[k];if(!e||now-e.at>900000)continue;chk++;if(e.on&&e.sym)rows.push(e)}
+  rows.sort(function(a,b){return (b.score||0)-(a.score||0)||b.r-a.r});
+  var h='<div class="hmc sgnote"><b>Active signals</b><br>Coins from the Ranking (top 30, 15m and above) that have an open Trend signal right now. Best quality first (same Score as the Ranking). One timeframe per coin: the one with the biggest aligned move. Checked: '+chk+' of '+Math.min(30,rkList().length||30)+(Date.now()<COOL?'. Paused: Binance slow-down.':'.')+'</div>';
+  if(!rows.length)h+='<div class="hmc sgempty">'+(chk<5?'Checking the top coins\u2026 this takes about a minute.':'No active signal among the checked coins right now. That is normal: the strategy waits for a clean setup.')+'</div>';
+  rows.forEach(function(e,ri){
+    var u=e.dir>0;
+    h+='<div class="rkc '+(u?'u':'d')+' sgo '+(u?'sgu':'sgd')+'" data-s="'+e.sym+'" data-t="'+e.iv+'" role="button" tabindex="0"><div class="rkt"><span class="rkn">#'+(ri+1)+'</span><b class="rks">'+esc(base(e.sym))+'</b><span class="rkdir">'+(u?'&#9650; BUY':'&#9660; SELL')+' &middot; '+esc(e.iv.toUpperCase())+'</span><span class="rkq '+esc(e.qc||'')+'">'+esc(e.q||'')+'</span></div><div class="rka"><b>'+(e.r>=0?'+':'')+e.r.toFixed(2)+'R</b> now'+(e.hit>0?' &middot; TP'+e.hit+' &#10003;':'')+'<span class="rksc">Score <b>'+(e.score||0)+'</b></span></div></div>'});
+  el.innerHTML=h;
 }
 /* ---------- open / close ---------- */
 window.hmOpen=function(){
   var p=$h('hmp');if(!p)return;
   try{if(typeof FL!=='undefined'&&FL.open)flShut()}catch(e){}
-  p.hidden=false;if(!HM.built)build();HM.view='rk';setView('rk');
+  p.hidden=false;if(!HM.built)build();HM.view='rk';HM.pv='rk';setView('rk');
   clearInterval(HM.rt);HM.tk=0;HM.rt=setInterval(function(){if(document.hidden||$h('hmp').hidden)return;HM.tk++;if(HM.view==='dt'){if(HM.tk%4===0)load(true)}else{rkRun();RK.rend=0;rkRender()}},5000);
   var r=$h('hmrf');if(r)r.onclick=function(){if(HM.view==='dt')load();else{RK.d={};RK.at=0;RK.rend=0;rkRun();rkRender()}};
   var v=$h('hmvo');if(v)v.onclick=voiceToggle;
 };
-window.hmHide=function(){var p=$h('hmp');if(p)p.hidden=true;clearInterval(HM.rt);HM.rt=0};
+window.__hmBack=function(){var p=$h('hmp');if(!p||p.hidden||HM.view==='rk')return false;var t=HM.pv&&HM.pv!==HM.view?HM.pv:'rk';HM.pv='rk';HM.bk=1;setView(t);return true};
+window.hmHide=function(){var p=$h('hmp');if(p)p.hidden=true;clearInterval(HM.rt);HM.rt=0;clearInterval(HM.sgt);HM.sgt=0};
 window.hmShut=function(){window.hmHide();if(typeof NAVCUR!=='undefined'&&NAVCUR==='hm')setNav('chart')};
 window.__hm=HM;window.hmTh=th;window.__rk={RK:RK,score:rkScore,list:rkList,coins:rkCoins,render:rkRender,RT:RT};
 }catch(e){try{console.error('huge move init',e)}catch(x){}}})();
@@ -8835,6 +8859,7 @@ html,body{overscroll-behavior:none}
 #hmb{padding:0 12px 110px}
 .hmtabs{position:sticky;top:0;z-index:3;display:flex;gap:4px;padding:5px;margin:4px 0 10px;background:rgba(12,17,26,.86);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.08);border-radius:14px}
 .hmtabs button{flex:1;min-height:40px;border:0;border-radius:10px;background:transparent;color:#8fa3bf;font:700 14px var(--ui);cursor:pointer}
+.sgnote{font-size:12.5px;line-height:1.45;color:#9fb0c8;margin:0 0 10px}.sgempty{color:#9fb0c8;text-align:center;padding:22px 12px}
 .hmtabs button.on{background:linear-gradient(180deg,#2d4f8f,#233f73);color:#fff;box-shadow:0 2px 10px rgba(35,63,115,.55)}
 #hmb .hmc{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:12px 14px}
 #hmcvw{border-radius:14px;border:1px solid rgba(255,255,255,.08)}
