@@ -3622,7 +3622,8 @@ $('btrun').onclick=function(){btRun(+$('btn').value)};
 $('btsig').onclick=btSignals;
 
 var NAVCUR='sig';
-function setNav(k){var bn=$('bnav');if(!bn)return;NAVCUR=k;if(k!=='tools')window.__navPrev=k;try{if(k!=='tools')sessionStorage.setItem('cofr-nav',k)}catch(e){}[].forEach.call(bn.children,function(b){b.classList.toggle('on',b.dataset.n===k||(k==='bt'&&b.dataset.n==='tools'))})}
+var NAVSTK=[],NAVBK=0;
+function setNav(k){var bn=$('bnav');if(!bn)return;if(!NAVBK&&k!==NAVCUR&&k!=='tools'&&NAVCUR!=='tools'){if(NAVSTK[NAVSTK.length-1]!==NAVCUR)NAVSTK.push(NAVCUR);if(NAVSTK.length>20)NAVSTK.shift()}NAVCUR=k;if(k!=='tools')window.__navPrev=k;try{if(k!=='tools')sessionStorage.setItem('cofr-nav',k)}catch(e){}[].forEach.call(bn.children,function(b){b.classList.toggle('on',b.dataset.n===k||(k==='bt'&&b.dataset.n==='tools'))})}
 function backFromTools(){var pv=window.__navPrev,b=null;if(pv==='home'&&window.__openHome){window.__openHome();return}if(pv==='bt'){var _bt=$('btbtn');if(_bt){navCloseAll();setNav('bt');_bt.click();return}}try{if(pv&&pv!=='tools')b=$('bnav').querySelector('[data-n="'+pv+'"]')}catch(e){}if(!b){try{b=$('bnav').querySelector('[data-n="chart"]')}catch(e){}}if(b)b.click();else setNav('chart')}
 function navCloseAll(){if(window.hmHide)hmHide();var _fl=$('flw');if(_fl&&!_fl.hidden)flShut();var _rw=$('rwp');if(_rw&&!_rw.hidden)rwShut();$('scr').hidden=true;var _pl=$('plab');if(_pl)_pl.hidden=true;var _pf=$('pfs');if(_pf)_pf.hidden=true;['mv','btp','drawer','kset','picker'].forEach(function(id){var e=$(id);if(e)e.hidden=true});['mvbtn','btbtn','tr','kcfg'].forEach(function(id){$(id).classList.remove('on')});document.body.classList.remove('sheet')}
 
@@ -4663,6 +4664,13 @@ function backTop(){
   var ids=['mv','btp','kset','drawer','picker'];
   for(var i=0;i<ids.length;i++){var e=g(ids[i]);if(e&&!e.hidden){navCloseAll();setNav('chart');return ids[i]}}
   if(document.body.classList.contains('sheet')){document.body.classList.remove('sheet');try{if(NAVCUR==='tools')backFromTools();else setNav(NAVCUR)}catch(e){setNav('chart')}return 'sheet'}
+  /* back = return to the page the user came from (like a browser history) */
+  while(NAVSTK.length&&NAVSTK[NAVSTK.length-1]===NAVCUR)NAVSTK.pop();
+  if(NAVSTK.length){var pv=NAVSTK.pop();NAVBK=1;try{
+    if(pv==='home'&&window.__openHome){navCloseAll();setNav('home');window.__openHome()}
+    else if(pv==='bt'&&g('btbtn')){navCloseAll();setNav('bt');g('btbtn').click()}
+    else{var pb=g('bnav').querySelector('[data-n="'+pv+'"]');if(pb)pb.click();else{navCloseAll();setNav('chart')}}
+  }catch(e){}NAVBK=0;return 'nav'}
   return '';
 }
 var BGA=false;function armBack(){try{history.pushState({a:1},'');BGA=true}catch(e){}}
@@ -7206,7 +7214,7 @@ SEC.forEach(function(s){html+='<div class="gt-t">'+s[0]+'</div><div class="gt-c"
   var k=rows.length;rows.push(r);
   var imp=r[0]==='@bkp';html+='<button class="gt-r'+(imp?' gt-imp':'')+'" type="button" data-k="'+k+'"><span class="gt-i">'+ico(r[1])+'</span><span class="gt-x2"><b>'+r[2]+(imp?'<span class="gt-bdg">IMPORTANT</span>':'')+'</b><small>'+r[3]+'</small></span>'+
    (r[4]==='sw'||r[4]==='sw2'||r[4]==='swls'?'<span class="gt-sw"></span>':r[4]==='val'?'<span class="gt-v"></span>':'<span class="gt-go">'+ico('chev')+'</span>')+'</button>'});html+='</div>'});
-html+='<div class="gt-f">Build gx102<br>'+(window.__bootLine?window.__bootLine():'')+'Trend is a research tool. Paper-test only, not financial advice.<br>No real money until the Lab shows proof.</div></div>';
+html+='<div class="gt-f">Build gx103<br>'+(window.__bootLine?window.__bootLine():'')+'Trend is a research tool. Paper-test only, not financial advice.<br>No real money until the Lab shows proof.</div></div>';
 P.innerHTML=html;document.body.appendChild(P);
 var DP2=null;window.addEventListener('beforeinstallprompt',function(e){DP2=e});window.addEventListener('appinstalled',function(){DP2=null;try{sync()}catch(x){}});
 function attOff(){try{return JSON.parse(localStorage.getItem('cofr-att-off'))===true}catch(e){return false}}
