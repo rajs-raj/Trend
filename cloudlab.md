@@ -2,7 +2,7 @@
 
 ## Verdict summary
 
-Only 21 closed trades. Too few to conclude anything. Need 30+, better 100+.
+Only 22 closed trades. Too few to conclude anything. Need 30+, better 100+.
 
 4h Trend signals only, 3 stars and above, fee and slippage 0.3% included. Runs on GitHub, the app can stay closed.
 
@@ -13,26 +13,26 @@ Rule: one third closes at each of 3 targets (1R, 2R, 3R). After TP1 the stop mov
 | Stars | Trades | Win | Avg R | PF |
 |---|---|---|---|---|
 | 4 stars | 9 | 89% | +0.16R | 2.40 |
-| 3 stars | 12 | 58% | +0.01R | 1.04 |
-| **All** | 21 | 71% | +0.07R | 1.37 |
+| 3 stars | 13 | 62% | +0.04R | 1.15 |
+| **All** | 22 | 73% | +0.09R | 1.46 |
 
-## Open (8)
+## Open (7)
 
 | Coin | Side | Stars | Now |
 |---|---|---|---|
-| SAGA | SELL | 3 | +0.07R |
-| CRCLB | SELL | 3 | +0.19R |
-| SUPER | SELL | 3 | -0.05R |
-| YB | BUY | 3 | +0.23R |
-| SKY | SELL | 3 | -0.17R |
+| SAGA | SELL | 3 | +0.05R |
+| CRCLB | SELL | 3 | +0.18R |
+| SUPER | SELL | 3 | -0.04R |
+| SKY | SELL | 3 | -0.15R |
 | ALLO | BUY | 4 | -0.14R |
-| OPG | SELL | 3 | -0.16R |
-| TLM | SELL | 3 | +0.12R |
+| OPG | SELL | 3 | -0.13R |
+| TLM | SELL | 3 | +0.11R |
 
 ## Closed (latest 30)
 
 | Coin | Side | Stars | Result |
 |---|---|---|---|
+| YB | BUY | 3 | +0.34R TP |
 | BANANA | BUY | 3 | -0.01R TP |
 | CETUS | BUY | 4 | +0.05R TP |
 | STRK | BUY | 3 | +0.50R TP |
