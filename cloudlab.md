@@ -20,10 +20,10 @@ Only 18 closed trades. Too few to conclude anything. Need 30+, better 100+.
 |---|---|---|---|
 | STRK | BUY | 3 | +0.18R |
 | SKY | SELL | 3 | -0.01R |
-| ALLO | BUY | 4 | -0.10R |
-| OPG | SELL | 3 | +0.13R |
-| TLM | SELL | 3 | +0.24R |
-| KAITO | SELL | 3 | +0.17R |
+| ALLO | BUY | 4 | -0.09R |
+| OPG | SELL | 3 | +0.12R |
+| TLM | SELL | 3 | +0.22R |
+| KAITO | SELL | 3 | +0.10R |
 
 ## Closed (latest 30)
 
