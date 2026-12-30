@@ -2,7 +2,7 @@
 
 ## Verdict summary
 
-Only 19 closed trades. Too few to conclude anything. Need 30+, better 100+.
+Only 20 closed trades. Too few to conclude anything. Need 30+, better 100+.
 
 4h Trend signals only, 3 stars and above, fee and slippage 0.3% included. Runs on GitHub, the app can stay closed.
 
@@ -11,24 +11,24 @@ Only 19 closed trades. Too few to conclude anything. Need 30+, better 100+.
 | Stars | Trades | Win | Avg R | PF |
 |---|---|---|---|---|
 | 4 stars | 9 | 89% | +0.16R | 2.40 |
-| 3 stars | 10 | 70% | +0.03R | 1.09 |
-| **All** | 19 | 79% | +0.09R | 1.41 |
+| 3 stars | 11 | 64% | +0.02R | 1.08 |
+| **All** | 20 | 75% | +0.08R | 1.41 |
 
-## Open (6)
+## Open (5)
 
 | Coin | Side | Stars | Now |
 |---|---|---|---|
-| BANANA | BUY | 3 | +0.00R |
-| SKY | SELL | 3 | -0.39R |
+| SKY | SELL | 3 | -0.40R |
 | ALLO | BUY | 4 | -0.18R |
-| OPG | SELL | 3 | -0.07R |
-| TLM | SELL | 3 | +0.06R |
-| KAITO | SELL | 3 | -0.15R |
+| OPG | SELL | 3 | -0.09R |
+| TLM | SELL | 3 | +0.05R |
+| KAITO | SELL | 3 | -0.14R |
 
 ## Closed (latest 30)
 
 | Coin | Side | Stars | Result |
 |---|---|---|---|
+| BANANA | BUY | 3 | -0.01R TP |
 | CETUS | BUY | 4 | +0.05R TP |
 | STRK | BUY | 3 | +0.50R TP |
 | BANANA | BUY | 4 | +0.02R TP |
