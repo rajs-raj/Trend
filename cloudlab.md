@@ -18,14 +18,14 @@ Only 21 closed trades. Too few to conclude anything. Need 30+, better 100+.
 
 | Coin | Side | Stars | Now |
 |---|---|---|---|
-| SAGA | SELL | 3 | +0.00R |
-| CRCLB | SELL | 3 | +0.00R |
-| SUPER | SELL | 3 | +0.00R |
-| YB | BUY | 3 | +0.00R |
+| SAGA | SELL | 3 | +0.03R |
+| CRCLB | SELL | 3 | +0.15R |
+| SUPER | SELL | 3 | +0.05R |
+| YB | BUY | 3 | -0.13R |
 | SKY | SELL | 3 | -0.21R |
 | ALLO | BUY | 4 | -0.18R |
-| OPG | SELL | 3 | -0.18R |
-| TLM | SELL | 3 | +0.07R |
+| OPG | SELL | 3 | -0.14R |
+| TLM | SELL | 3 | +0.09R |
 
 ## Closed (latest 30)
 
