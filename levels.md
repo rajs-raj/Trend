@@ -1,91 +1,91 @@
 # Level Watch (paper test, no real money)
 
-Last run OK: 30 coins, 105 level events, 81 new paper trades.
+Last run OK: 30 coins, 99 level events, 34 new paper trades.
 
 Rules (fixed before testing, never tuned): levels = swing clusters, previous day/week high-low, high-volume prices. REJ = price touches a level and closes back away from it. BRK = a close beyond a level. Paper trade enters at the current price, stop 0.5 ATR beyond the level, target 1.5R, fee and slippage 0.3% included, closed at market after a time limit per timeframe. Trades with a stop tighter than 0.4% are not tracked (the fee would eat them).
 
 ## Verdict (all closed trades)
 
-Only 1393 closed trades on 7 different days. Too few to conclude anything. Need 100+ trades and 15+ different days.
+Only 1405 closed trades on 7 different days. Too few to conclude anything. Need 100+ trades and 15+ different days.
 
 | Group | Closed | Days | Win | Avg R | PF |
 |---|---|---|---|---|---|
-| **All** | 1393 | 7 | 35% | -0.38R | 0.54 |
-| 15m REJ | 320 | 7 | 34% | -0.50R | 0.45 |
-| 15m BRK | 140 | 7 | 38% | -0.45R | 0.49 |
-| 1h REJ | 326 | 7 | 40% | -0.24R | 0.67 |
-| 1h BRK | 181 | 7 | 39% | -0.27R | 0.64 |
-| 4h REJ | 274 | 7 | 26% | -0.50R | 0.41 |
-| 4h BRK | 152 | 7 | 36% | -0.24R | 0.67 |
+| **All** | 1405 | 7 | 36% | -0.36R | 0.55 |
+| 15m REJ | 319 | 7 | 34% | -0.51R | 0.44 |
+| 15m BRK | 138 | 7 | 39% | -0.42R | 0.51 |
+| 1h REJ | 324 | 7 | 40% | -0.24R | 0.67 |
+| 1h BRK | 180 | 7 | 39% | -0.28R | 0.63 |
+| 4h REJ | 284 | 7 | 27% | -0.45R | 0.45 |
+| 4h BRK | 160 | 7 | 38% | -0.19R | 0.73 |
 
-## Open (188)
+## Open (129)
 
 | Coin | TF | Event | Side | Now |
 |---|---|---|---|---|
-| ANTB | 4h | BRK | SELL | +0.00R |
-| STRK | 4h | BRK | BUY | +0.09R |
-| NEAR | 4h | BRK | BUY | -0.01R |
-| LINK | 4h | REJ | SELL | +0.01R |
-| XAUT | 1h | BRK | SELL | +0.00R |
-| DASH | 15m | REJ | SELL | +0.00R |
-| SUI | 4h | BRK | SELL | +0.02R |
-| PEPE | 15m | REJ | SELL | -0.27R |
-| ALGO | 4h | REJ | SELL | -0.02R |
-| ALGO | 4h | REJ | BUY | +0.02R |
-| PUMP | 4h | REJ | SELL | +0.01R |
-| PUMP | 1h | REJ | SELL | +0.05R |
-| ALGO | 15m | BRK | SELL | -0.10R |
-| SOXLB | 4h | BRK | SELL | +0.00R |
-| UNI | 1h | REJ | SELL | +0.00R |
-| NVDAB | 1h | REJ | SELL | -0.01R |
-| HOME | 4h | BRK | SELL | +0.01R |
-| ENA | 4h | REJ | BUY | +0.00R |
-| BANANA | 4h | BRK | SELL | +0.04R |
-| BANANA | 4h | REJ | BUY | -0.00R |
-| HOME | 1h | REJ | BUY | -0.01R |
-| ENA | 1h | REJ | SELL | +0.00R |
-| BANANA | 1h | REJ | BUY | -0.01R |
-| BANANA | 1h | REJ | BUY | -0.01R |
-| HOME | 15m | BRK | SELL | +0.01R |
-| BANANA | 15m | BRK | BUY | -0.02R |
-| BANANA | 15m | REJ | BUY | -0.02R |
-| XRP | 1h | REJ | SELL | +0.03R |
-| STRK | 15m | REJ | SELL | -0.03R |
-| TAO | 15m | BRK | SELL | +0.03R |
+| STRK | 4h | BRK | SELL | +0.01R |
+| LINK | 1h | BRK | BUY | +0.01R |
+| XAUT | 4h | BRK | SELL | +0.00R |
+| DASH | 4h | REJ | BUY | +0.02R |
+| ENJ | 1h | BRK | SELL | +0.00R |
+| DASH | 1h | BRK | BUY | +0.04R |
+| ALGO | 4h | REJ | SELL | -0.01R |
+| ADA | 15m | REJ | BUY | +0.05R |
+| SOXLB | 4h | REJ | SELL | -0.00R |
+| RED | 4h | REJ | SELL | +0.01R |
+| RED | 15m | REJ | BUY | -0.02R |
+| RED | 15m | REJ | SELL | +0.02R |
+| HOME | 4h | REJ | SELL | -0.01R |
+| BANANA | 4h | REJ | SELL | -0.01R |
+| HOME | 1h | BRK | SELL | -0.02R |
+| BANANA | 1h | REJ | SELL | -0.01R |
+| XRP | 1h | BRK | BUY | +0.01R |
+| STRK | 15m | BRK | SELL | +0.01R |
+| STRK | 15m | REJ | BUY | -0.01R |
+| SOL | 4h | REJ | SELL | +0.02R |
+| ETH | 1h | BRK | BUY | +0.01R |
+| PUMP | 1h | REJ | SELL | -0.03R |
+| TAO | 4h | BRK | SELL | -0.04R |
+| NEAR | 4h | BRK | BUY | +0.01R |
+| BNB | 1h | BRK | BUY | -0.02R |
+| NEAR | 1h | REJ | BUY | +0.01R |
+| LINK | 15m | BRK | BUY | +0.01R |
+| SUI | 1h | BRK | BUY | +0.03R |
+| BTC | 1h | REJ | BUY | +0.00R |
+| PEPE | 15m | REJ | BUY | +0.00R |
 
 ## Closed (latest 30)
 
 | Coin | TF | Event | Side | Result |
 |---|---|---|---|---|
-| DOGE | 4h | REJ | SELL | -1.25R SL |
-| XAUT | 4h | REJ | BUY | -1.51R SL |
-| RED | 15m | BRK | BUY | -1.05R SL |
-| UNI | 1h | BRK | BUY | +1.22R TP |
-| UNI | 1h | REJ | BUY | +1.22R TP |
-| BANANA | 15m | BRK | SELL | -1.03R SL |
-| HOME | 15m | BRK | SELL | +1.42R TP |
-| ZEC | 15m | REJ | BUY | +1.30R TP |
-| LTC | 1h | BRK | BUY | +1.07R TP |
+| ANTB | 4h | BRK | SELL | -1.23R SL |
+| STRK | 4h | BRK | BUY | -1.49R SL |
+| NEAR | 4h | BRK | BUY | +1.41R TP |
+| DASH | 15m | REJ | SELL | +1.30R TP |
+| PEPE | 15m | REJ | SELL | -1.31R SL |
+| ALGO | 4h | REJ | BUY | -1.07R SL |
+| PUMP | 1h | REJ | SELL | -1.16R SL |
+| ALGO | 15m | BRK | SELL | +1.16R TP |
+| UNI | 1h | REJ | SELL | -1.13R SL |
+| ENA | 4h | REJ | BUY | +1.40R TP |
+| BANANA | 4h | BRK | SELL | -1.11R SL |
+| HOME | 1h | REJ | BUY | -1.06R SL |
+| ENA | 1h | REJ | SELL | -1.11R SL |
+| BANANA | 1h | REJ | BUY | -1.02R SL |
+| BANANA | 1h | REJ | BUY | -1.02R SL |
+| HOME | 15m | BRK | SELL | +1.44R TP |
+| BANANA | 15m | BRK | BUY | -1.06R SL |
+| BANANA | 15m | REJ | BUY | -1.06R SL |
+| XRP | 1h | REJ | SELL | -1.26R SL |
+| STRK | 15m | REJ | SELL | -1.14R SL |
+| TAO | 15m | BRK | SELL | -1.14R SL |
+| SOL | 1h | BRK | SELL | -1.35R SL |
+| NEAR | 15m | REJ | SELL | -1.21R SL |
+| SOL | 15m | BRK | SELL | -1.41R SL |
+| ZEC | 15m | BRK | SELL | -1.36R SL |
+| LINK | 1h | BRK | SELL | -1.16R SL |
+| LINK | 1h | BRK | SELL | -1.30R SL |
 | UNI | 4h | BRK | BUY | +1.41R TP |
-| PUMP | 1h | REJ | SELL | -1.17R SL |
-| PUMP | 15m | REJ | BUY | +1.34R TP |
-| XRP | 1h | REJ | BUY | +0.80R TP |
-| HYPE | 1h | BRK | BUY | +0.93R TP |
-| BTC | 1h | BRK | SELL | -1.41R SL |
-| SUI | 1h | REJ | SELL | -1.17R SL |
-| SUI | 15m | REJ | SELL | -1.48R SL |
-| PEPE | 1h | REJ | SELL | -1.21R SL |
-| NEAR | 1h | BRK | BUY | +1.26R TP |
-| HYPE | 4h | BRK | SELL | -1.17R SL |
-| ETH | 1h | REJ | SELL | -1.23R SL |
-| ADA | 1h | REJ | BUY | +1.19R TP |
-| SUI | 1h | REJ | BUY | +1.15R TP |
-| SNDKB | 1h | REJ | BUY | -1.35R SL |
-| WLD | 15m | BRK | BUY | -1.42R SL |
-| HYPE | 1h | REJ | SELL | -1.17R SL |
-| SOL | 1h | BRK | SELL | -1.29R SL |
-| ALGO | 1h | BRK | SELL | -1.28R SL |
-| EDEN | 1h | BRK | BUY | -1.04R SL |
-| EDEN | 1h | REJ | BUY | -1.04R SL |
+| UNI | 4h | REJ | BUY | +1.41R TP |
+| ENA | 4h | REJ | SELL | -1.06R SL |
 
 Levels are NOT proven to work. No real money until 100+ closed trades are profitable after fees.
