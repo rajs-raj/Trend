@@ -508,6 +508,23 @@ async function watchMoves(sent, now, tick) {
 // Every fresh 4h Trend signal with 3+ stars is "bought" on paper at the current price, with its own SL and first target.
 // Closed fully at SL or target (SL first if both are hit in one 15m candle). Fee + slippage 0.3% included.
 const LABFEE = 0.003, LABMAX = 40, LABDAYS = 7, LABMIN = +(process.env.LABMIN || 3);
+// NEW RULE (same as the app): a third of the trade closes at each of 3 targets (1R, 2R, 3R). R = distance from entry to the first stop.
+// After TP1 the stop moves to entry. SL is checked before targets inside one 15m candle (cautious). New trades carry lad:1; older trades keep the old rule and are shown apart.
+const LADM = [1, 2, 3];
+function labLadRun(t, k) {
+  const e = t.e, d = t.dir, dist = Math.abs(e - t.sl0);
+  let sl = t.sl0, hit = 0, real = 0, done = false, type = '';
+  if (!(dist > 0)) return { hit: 0, real: 0, done: false, type: '', sl, dist: 0 };
+  for (const c of k) {
+    if (+c[0] < t.t0) continue;
+    const hi = +c[2], lo = +c[3];
+    if (d > 0 ? lo <= sl : hi >= sl) { real += (3 - hit) / 3 * ((sl - e) * d / dist); done = true; type = hit ? 'TRAIL' : 'SL'; break; }
+    while (hit < 3 && (d > 0 ? hi >= e + d * LADM[hit] * dist : lo <= e + d * LADM[hit] * dist)) { real += LADM[hit] / 3; hit++; if (hit === 1) sl = e; }
+    if (hit >= 3) { done = true; type = 'TP'; break; }
+  }
+  return { hit, real, done, type, sl, dist };
+}
+function labSet(a) { return LAB.tr.some(t => t.lad) ? a.filter(t => t.lad) : a; }   // once the new rule has trades, results count only those
 function starsOf(r) {   // same rule as the app; only 4h is scanned here, so "agreement across timeframes" is 1 and 7 stars cannot happen
   const b = r.score < 30 ? 1 : r.score < 45 ? 2 : r.score < 60 ? 3 : r.score < 75 ? 4 : 5;
   if (b < 5) return b;
@@ -527,10 +544,14 @@ function labLog(cands, prices) {
     const px = prices[s.sym], risk = Math.abs(px - s.sl), rew = Math.abs(s.tp1 - px);
     if (!(px > 0) || !(risk > 0) || !(rew > 0)) continue;
     if (s.dir > 0 ? (px <= s.sl || px >= s.tp1) : (px >= s.sl || px <= s.tp1)) continue;
-    LAB.tr.push({ key, sym: s.sym, coin: s.base, tf: s.tf, dir: s.dir, e: px, sl: s.sl, tp: s.tp1, stars: st, score: Math.round(s.score), t0: Date.now(), st: 'open', last: px });
+    LAB.tr.push({ key, sym: s.sym, coin: s.base, tf: s.tf, dir: s.dir, e: px, sl: s.sl, sl0: s.sl, tp: px + s.dir * risk, lad: 1, hit: 0, stars: st, score: Math.round(s.score), t0: Date.now(), st: 'open', last: px });
     have[key] = 1; open++; added++;
   }
   return added;
+}
+function labCloseLad(t, why, real, dist) {
+  t.st = 'closed'; t.why = why; t.hit = t.hit || 0; t.x = +(t.e + t.dir * real * dist).toPrecision(8);
+  t.R = +(real - LABFEE * t.e / dist).toFixed(3); t.t1 = Date.now();
 }
 function labClose(t, why, xp) {
   const g = (xp - t.e) * t.dir, risk = Math.abs(t.e - t.sl);
@@ -546,6 +567,14 @@ async function labCheck() {
     if (!k || !k.length) continue;
     for (const t of ts) {
       let done = false;
+      if (t.lad) {
+        const L = labLadRun(t, k);
+        t.hit = L.hit; t.slNow = L.sl;
+        if (L.done) { labCloseLad(t, L.type, L.real, L.dist); closed++; continue; }
+        t.last = +k[k.length - 1][4];
+        if (Date.now() - t.t0 > LABDAYS * 864e5) { labCloseLad(t, 'TIME', L.real + (3 - L.hit) / 3 * (t.last - t.e) * t.dir / L.dist, L.dist); closed++; }
+        continue;
+      }
       for (const c of k) {
         if (+c[0] < t.t0) continue;
         const hi = +c[2], lo = +c[3];
@@ -570,11 +599,13 @@ function labVerdict(o) {
   return 'NOT proven (PF ' + o.pf.toFixed(2) + ', avg ' + o.avg.toFixed(2) + 'R). Do not trade real money on this.';
 }
 function labMd() {
-  const cl = LAB.tr.filter(t => t.st === 'closed'), op = LAB.tr.filter(t => t.st === 'open'), o = labStat(cl);
+  const nOld = LAB.tr.filter(t => t.st === 'closed' && !t.lad).length, hasL = LAB.tr.some(t => t.lad);
+  const cl = labSet(LAB.tr.filter(t => t.st === 'closed')), op = LAB.tr.filter(t => t.st === 'open'), o = labStat(cl);
   const f = v => (v >= 0 ? '+' : '') + v.toFixed(2);
   const row = (lbl, a) => { const q = labStat(a); return '| ' + lbl + ' | ' + q.n + ' | ' + (q.n ? q.win + '%' : '-') + ' | ' + (q.n ? f(q.avg) + 'R' : '-') + ' | ' + (q.n ? (q.pf >= 99 ? 'inf' : q.pf.toFixed(2)) : '-') + ' |'; };
   let m = '# Cloud Lab (paper trades, no real money)\n\n## Verdict summary\n\n' + labVerdict(o) + '\n\n';
   m += '4h Trend signals only, ' + LABMIN + ' stars and above, fee and slippage 0.3% included. Runs on GitHub, the app can stay closed.\n\n';
+  m += 'Rule: one third closes at each of 3 targets (1R, 2R, 3R). After TP1 the stop moves to entry. ' + (hasL ? 'Results below count only trades under this rule' + (nOld ? ' (' + nOld + ' older closed trades with the old rule are not counted).' : '.') : 'No trade under this rule has closed yet.') + '\n\n';
   m += '## Results by stars (closed)\n\n| Stars | Trades | Win | Avg R | PF |\n|---|---|---|---|---|\n';
   [6, 5, 4, 3].forEach(n => { const a = cl.filter(t => t.stars === n); if (a.length) m += row(n + ' stars', a) + '\n'; });
   m += row('**All**', cl) + '\n\n## Open (' + op.length + ')\n\n';
@@ -586,7 +617,7 @@ function labMd() {
 async function labSummary(now) {
   const ist = new Date(now + 19800000), day = ist.toISOString().slice(0, 10);
   if (LAB.sumDay === day || ist.getUTCHours() < 23) return;   // once a day, after 23:00 India time
-  const cl = LAB.tr.filter(t => t.st === 'closed'), today = cl.filter(t => new Date(t.t1 + 19800000).toISOString().slice(0, 10) === day);
+  const cl = labSet(LAB.tr.filter(t => t.st === 'closed')), today = cl.filter(t => new Date(t.t1 + 19800000).toISOString().slice(0, 10) === day);
   const q = labStat(today), o = labStat(cl), op = LAB.tr.filter(t => t.st === 'open').length;
   const best = today.slice().sort((a, b) => b.R - a.R)[0], worst = today.slice().sort((a, b) => a.R - b.R)[0];
   let msg = 'Today: ' + today.length + ' closed, ' + (today.length ? (q.sum >= 0 ? '+' : '') + q.sum.toFixed(2) + 'R total, ' + q.win + '% wins' : 'nothing closed') + '. Open now: ' + op + '.';
