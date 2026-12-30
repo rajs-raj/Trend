@@ -14,11 +14,12 @@ Only 19 closed trades. Too few to conclude anything. Need 30+, better 100+.
 | 3 stars | 10 | 70% | +0.03R | 1.09 |
 | **All** | 19 | 79% | +0.09R | 1.41 |
 
-## Open (5)
+## Open (6)
 
 | Coin | Side | Stars | Now |
 |---|---|---|---|
-| SKY | SELL | 3 | -0.38R |
+| BANANA | BUY | 3 | +0.00R |
+| SKY | SELL | 3 | -0.36R |
 | ALLO | BUY | 4 | -0.19R |
 | OPG | SELL | 3 | -0.10R |
 | TLM | SELL | 3 | +0.07R |
