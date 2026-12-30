@@ -4658,15 +4658,11 @@ function backTop(){
   var sg=g('sgc');if(sg&&sg.classList.contains('on')){sg.classList.remove('on');return 'sgc'}
   var xo=g('exov');if(xo&&xo.classList.contains('on')){xo.classList.remove('on');try{window.speechSynthesis.cancel()}catch(e){}return 'ex'}
   var ovl=['gxjrn','gxbkp','gxrisk','gxpls'];for(var oi=0;oi<ovl.length;oi++){var oe=g(ovl[oi]);if(oe&&oe.classList.contains('show')){oe.classList.remove('show');return ovl[oi]}}
-  if(g('hmp')&&!g('hmp').hidden){hmShut();return 'hm'}
   if(g('rwp')&&!g('rwp').hidden){rwShut();return 'raw'}
   if(g('flw')&&!g('flw').hidden){flShut();return 'flow'}
-  if(g('plab')&&!g('plab').hidden){labShut();return 'lab'}
-  if(g('pfs')&&!g('pfs').hidden){perfShut();return 'perf'}
-  if(!g('scr').hidden){scrClose();return 'scr'}
   var ids=['mv','btp','kset','drawer','picker'];
   for(var i=0;i<ids.length;i++){var e=g(ids[i]);if(e&&!e.hidden){navCloseAll();setNav('chart');return ids[i]}}
-  if(document.body.classList.contains('sheet')){navCloseAll();setNav('chart');return 'sheet'}
+  if(document.body.classList.contains('sheet')){document.body.classList.remove('sheet');try{if(NAVCUR==='tools')backFromTools();else setNav(NAVCUR)}catch(e){setNav('chart')}return 'sheet'}
   return '';
 }
 var BGA=false;function armBack(){try{history.pushState({a:1},'');BGA=true}catch(e){}}
@@ -6808,7 +6804,7 @@ function sgcOpen(key){
   if(r.cn>=5&&r.cpf<1)warn.push('This coin\'s past record is losing (PF '+r.cpf.toFixed(2)+').');
   var row=function(a,b,sub,cls){return '<div class="sg-r"><span>'+a+'</span><span class="sg-v '+(cls||'')+'">'+b+(sub?'<small>'+sub+'</small>':'')+'</span></div>'};
   var h='<div class="sg-top"><div><div class="sg-c">'+esc(r.coin)+'USDT \u00b7 '+esc(r.tf||r.tfl||SC.tf)+'</div><div class="sg-p">'+sgf(px)+'</div></div><div class="sg-b '+(d>0?'b':'s')+'">'+(d>0?'BUY':'SELL')+'</div></div>'+
-   row('Market trend',tq[0],'ADX '+Math.round(r.adx),tq[1])+row('Signal',ageT,'',r.age>3?'d':'')+row('Trade status','Open','now '+(r.r>=0?'+':'')+r.r.toFixed(2)+'R',r.r>=0?'u':'d')+row('Signal strength',st,stars+' of 7',stars>=6?'u':'')+row('Volume confirmation',vq[0],r.vr.toFixed(2)+'\u00d7 20-candle avg',vq[1])+
+   row('Market trend',tq[0],'ADX '+Math.round(r.adx),tq[1])+row('Signal',ageT,'',r.age>3?'d':'')+row('Trade status','Open','now '+(r.r>=0?'+':'')+r.r.toFixed(2)+'R',r.r>=0?'u':'d')+row('Signal strength',st,stars+' of 7',stars>=6?'u':'')+row('Volume confirmation',vq[0],r.vr.toFixed(2)+'\u00d7 20-candle avg',vq[1])+row('RAW check','<span id="sgrv">Checking\u2026</span>','<span id="sgrs">reading this coin\'s candles</span>','')+
    row('Entry',sgf(r.e),pc(r.e))+row('SL','<span class="d">'+sgf(r.sl)+'</span>',pc(r.sl))+row('TP1 \u00b7 1:'+rr1.toFixed(1)+((r.hit>=1||(r.hit===undefined&&r.r>=rr1))?' \u2713':''),'<span class="u">'+sgf(r.tp1)+'</span>',pc(r.tp1))+(r.tpm>0?row('TP2 \u00b7 1:2'+(r.hit>=2?' \u2713':''),'<span class="u">'+sgf(r.tpm)+'</span>',pc(r.tpm)):(dist>0&&rr1<2&&rr2>2?row('TP2 \u00b7 1:2 (info)'+(r.r>=2?' \u2713':''),'<span class="u">'+sgf(r.e+d*2*dist)+'</span>',pc(r.e+d*2*dist)):''))+row('TP3 \u00b7 final \u00b7 1:'+Math.round(rr2),'<span class="u">'+sgf(r.tp2)+'</span>',pc(r.tp2))+
    row('Risk / Reward','1 : '+rr1.toFixed(1)+(rr1<2&&rr2>2?' / 2':'')+' / '+Math.round(rr2),'now '+(r.r>=0?'+':'')+r.r.toFixed(2)+'R',r.r>=0?'u':'d')+row('History',r.cn<5?'Few trades':r.cn+' trades \u00b7 PF '+r.cpf.toFixed(2),'',r.cn>=5?(r.cpf>=1?'u':'d'):'');
   h+='<div class="sg-sz">'+esc(sz)+'</div>';
@@ -6816,14 +6812,17 @@ function sgcOpen(key){
   h+='<div class="sg-sz" style="font-size:11.5px;line-height:1.7">'+['Score 75+ (5\u2605)','Trend ADX 25+','Volume 1.5x+','Fresh signal','4h or 1D','3+ timeframes agree ('+(r.ag||1)+')','Coin record PF 1.2+'].map(function(t,i){return esc(ck([stars>=5,r.adx>=25,r.vr>=1.5,r.age<=1,r.tf==='4h'||r.tf==='1D',r.ag>=3,r.cn>=5&&r.cpf>=1.2][i],t))}).join('<br>')+'</div>';
   if(warn.length)h+='<ul class="sg-w">'+warn.map(function(w){return '<li>'+esc(w)+'</li>'}).join('')+'</ul>';
   else h+='<div class="sg-ok">No big red flag seen. Still no guarantee.</div>';
-  h+='<div class="sg-f">Paper trade only. Keep risk small, always use a SL, do not raise leverage. This is not financial advice.</div><div class="sg-btn"><button class="btn on" id="sgo" data-k="'+esc(r.k||String(ix))+'" data-t="'+esc(r.tf||'')+'">Open chart</button><button class="btn" id="sgx">Close</button></div>';
+  h+='<div class="sg-f">Paper trade only. Keep risk small, always use a SL, do not raise leverage. This is not financial advice.</div><div class="sg-btn"><button class="btn on" id="sgo" data-k="'+esc(r.k||String(ix))+'" data-t="'+esc(r.tf||'')+'">Open chart</button><button class="btn" id="sgrw" data-k="'+esc(r.k||String(ix))+'" data-t="'+esc(r.tf||'')+'">Open RAW</button><button class="btn" id="sgx">Close</button></div>';
   var el=document.getElementById('sgc');if(!el)return;document.getElementById('sgb').innerHTML=h;el.classList.add('on');
+  try{rawCardFill(r)}catch(e){}
 }
 (function(){
   document.addEventListener('click',function(e){
     var el=document.getElementById('sgc');if(!el||!el.classList.contains('on'))return;
     if(e.target===el||e.target.id==='sgx'){el.classList.remove('on');return}
     if(e.target.id==='sgraw'){el.classList.remove('on');try{rwOpen()}catch(x){}return}
+    var wr=e.target.closest('#sgrw');if(wr){var ix3=parseInt(wr.dataset.k,10),z3=-1,tf3=wr.dataset.t||SC.tf;el.classList.remove('on');if(!(ix3>=0))return;
+      for(var q3=0;q3<TFS.length;q3++)if(TFS[q3][0]===tf3)z3=q3;if(z3>=0)setTF(z3);selectCoin(ix3);scrClose();rawWait(LIST[ix3]?LIST[ix3][1]:'',(TFS[z3>=0?z3:TFI]||[])[0]);return}
     var o=e.target.closest('#sgo');if(o){var ix=parseInt(o.dataset.k,10),r=ix>=0?{}:null;
       el.classList.remove('on');if(!r)return;var z=-1,tfx=o.dataset.t||SC.tf;for(var q=0;q<TFS.length;q++)if(TFS[q][0]===tfx)z=q;if(z>=0)setTF(z);selectCoin(ix);scrClose()}
   });
@@ -6837,12 +6836,31 @@ function rawSig(ks,B){try{
   if(!ks||!B||B.length<60||typeof rwRead!=='function')return null;
   var n=B.length,key=COIN+'|'+(TFS[TFI]?TFS[TFI][0]:'')+'|'+B[n-1].t+'|'+Math.floor(Date.now()/15000);
   if(rawSig.k!==key){rawSig.k=key;rawSig.v=rwRead(B)}
-  var vd=rawSig.v.vd,d=ks.dir,nm=function(x){return x>0?'BUY':'SELL'};
+  return rawVerdict(rawSig.v.vd,ks.dir)
+}catch(e){return null}}
+function rawVerdict(vd,d){var nm=function(x){return x>0?'BUY':'SELL'};
   if(vd.cls==='both')return vd.dir===d?{s:'agree',t:'RAW agrees: Flow and Momentum say '+nm(d),c:'u',dim:false}:{s:'against',t:'RAW is against: Flow and Momentum say '+nm(vd.dir),c:'d',dim:true};
   if(vd.cls==='conf')return {s:'skip',t:'RAW says SKIP: Flow and Momentum disagree',c:'d',dim:true};
   if(vd.cls==='none')return {s:'none',t:'RAW has no clear view',c:'',dim:false};
-  return {s:'weak',t:'RAW is weak: only one agent has a view ('+(vd.cls==='W'?'Flow':vd.cls==='M'?'Momentum':'Liquidity')+' says '+nm(vd.dir)+')',c:'',dim:false}
-}catch(e){return null}}
+  return {s:'weak',t:'RAW is weak: only one agent has a view ('+(vd.cls==='W'?'Flow':vd.cls==='M'?'Momentum':'Liquidity')+' says '+nm(vd.dir)+')',c:'',dim:false}}
+function rawLab(rs){return rs?[rs.s==='agree'?'Agrees':rs.s==='against'?'Against':rs.s==='skip'?'SKIP':rs.s==='weak'?'Weak':'No view',rs.s==='agree'?'Flow + Momentum agree':rs.s==='against'?'Flow + Momentum say the other way':rs.s==='skip'?'Flow and Momentum disagree':rs.s==='weak'?'only one agent has a view':'no agent has a view']:['Not ready','needs more candles']}
+/* Scanner card: read this one coin's candles when the card opens (one request), then show the RAW verdict. Cached for a minute. */
+function rawCardFill(r){
+  var tok=(rawCardFill.n=(rawCardFill.n||0)+1);
+  var set=function(v,sub,cls,dim){if(rawCardFill.n!==tok)return;var a=document.getElementById('sgrv'),b=document.getElementById('sgrs');if(!a)return;a.textContent=v;a.className=cls||'';if(b)b.textContent=sub||'';var t=document.querySelector('#sgb .sg-top');if(t)t.classList.toggle('rdim',!!dim)};
+  var show=function(vd){var rs=rawVerdict(vd,r.dir),lb=rawLab(rs);set(lb[0],lb[1],rs.c,rs.dim)};
+  try{
+    var iv=r.tfl||r.tf,key=r.sym+'|'+iv,c=rawCardFill.c;
+    if(c&&c.k===key&&Date.now()-c.t<60000){show(c.vd);return}
+    if(Date.now()<COOL){set('Paused','Binance slow-down, try again in a few minutes','',false);return}
+    api('/api/v3/klines?symbol='+r.sym+'&interval='+iv+'&limit=150').then(function(k){
+      var B=rwBars(k);if(B.length<60){set('Not ready','too few candles on '+iv,'',false);return}
+      var vd=rwRead(B).vd;rawCardFill.c={k:key,t:Date.now(),vd:vd};show(vd)
+    }).catch(function(){set('Not ready','could not read candles','',false)})
+  }catch(e){set('Not ready','could not check','',false)}
+}
+/* open the chart for a scanner row, then open the RAW panel as soon as that coin's candles are loaded */
+function rawWait(coin,tf){var n=0,t=setInterval(function(){n++;try{if(COIN===coin&&(TFS[TFI]||[])[0]===tf&&S.bars&&S.bars.length>=60){clearInterval(t);rwOpen();return}}catch(e){}if(n>40)clearInterval(t)},400)}
 function sgkHtml(ks,B,px,coin,tf,per){
   var d=ks.dir,dist=ks.dist>0?ks.dist:(Math.abs(ks.avgEnt-ks.sl)||1),n=B.length,c=[],i,R=function(p){return (p-ks.avgEnt)*d/dist},
       pc=function(v){var q=(v/px-1)*100;return (q>=0?'+':'')+q.toFixed(2)+'%'},
@@ -6866,7 +6884,7 @@ function sgkHtml(ks,B,px,coin,tf,per){
    row('Trade status',esc(stat),'now '+(rn>=0?'+':'')+rn.toFixed(2)+'R',ks.active?(rn>=0?'u':'d'):'')+
    row('Signal strength',stars?starTxt(stars):'Not rated',stars?stars+' of 7':'',stars>=6?'u':'')+
    row('Volume confirmation',vq[0],vr===vr?vr.toFixed(2)+'\u00d7 20-bar avg':'',vq[1])+
-   row('RAW check',rs?(rs.s==='agree'?'Agrees':rs.s==='against'?'Against':rs.s==='skip'?'SKIP':rs.s==='weak'?'Weak':'No view'):'Not ready',rs?(rs.s==='agree'?'Flow + Momentum agree':rs.s==='against'?'Flow + Momentum say the other way':rs.s==='skip'?'Flow and Momentum disagree':rs.s==='weak'?'only one agent has a view':'no agent has a view'):'needs more candles',rs?rs.c:'')+
+   (function(){var lb=rawLab(rs);return row('RAW check',lb[0],lb[1],rs?rs.c:'')})()+
    row('Entry',sgf(ks.avgEnt),pc(ks.avgEnt))+
    row(be?'Current SL \u00b7 moved to BE':ks.beLocked?'Current SL \u00b7 trailing':'SL','<span class="'+(ks.beLocked?'':'d')+'">'+sgf(ks.sl)+'</span>',pc(ks.sl))+
    row('TP1 \u00b7 1:'+R(ks.tp1).toFixed(1)+(tp1ok?' \u2713':''),'<span class="u">'+sgf(ks.tp1)+'</span>',pc(ks.tp1))+
@@ -6905,14 +6923,14 @@ function sgkOpen(){var ks=S.kub&&S.kub.st;if(!ks||!ks.active||!ks.eObj||!S.bars|
       var n=S.bars.length,ab=Math.max(0,Math.round((S.bars[n-1].t-ks.eObj.t)/PERIOD));ago=COIN+' '+tf+' \u00b7 '+ab+' closed bars ago'}
     if(mode==='min'){dock.hidden=true;pill.className=cls;pill.textContent=act?((ks.dir>0?'BUY':'SELL')+' signal \u00b7 '+(rn>=0?'+':'')+rn.toFixed(2)+'R \u25b2'):'Signal \u25b2';pill.hidden=false;return}
     pill.hidden=true;dock.className=cls;
-    if(!act){var stt=kb.warm?'Warming up\u2026':'No open signal';
+    if(!act){var stt=kb.warm?'Warming up\u2026':'No signal';
       var last=(!kb.warm&&ks&&ks.status&&!/SCANNING|ACTIVE/.test(ks.status))?String(ks.status).replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF\uFE0F]/gu,'').trim():'';
-      dock.innerHTML='<div class="kd-h"><b>'+esc2(stt)+'</b><span>'+esc2(COIN+' '+tf)+(last?' \u00b7 last: '+esc2(last):'')+'</span><button id="ksdm" type="button" aria-label="Hide signal bar">\u25be</button></div>';
+      dock.innerHTML='<div class="kd-h"><b>'+esc2(stt)+'</b><span>'+esc2(COIN+' '+tf)+'</span><button id="ksdm" type="button" aria-label="Hide signal bar">\u25be</button></div>';
       dock.hidden=false;return}
     var tp1ok=ks.beLocked,tp2ok=ks.lad?ks.lad.hit>=2:false,cell=function(l,v,c){return '<div class="kd-c"><i>'+l+'</i><b class="'+(c||'')+'">'+sgf(v)+'</b></div>'};
     var be=ks.beLocked&&Math.abs(ks.sl-ks.avgEnt)<=dist*1e-6,rs=rawSig(ks,S.bars);
     dock.className=cls+(rs&&rs.dim?' rdim':'');
-    dock.innerHTML='<div class="kd-h"><b>'+(ks.dir>0?'BUY':'SELL')+' signal</b><span>'+esc2(ago)+'</span><em class="'+(rn>=0?'u':'d')+'">'+(rn>=0?'+':'')+rn.toFixed(2)+'R</em><button id="ksdm" type="button" aria-label="Hide signal bar">\u25be</button></div>'+
+    dock.innerHTML='<div class="kd-h"><b>Active signal</b><span>'+(ks.dir>0?'BUY':'SELL')+' \u00b7 '+esc2(ago)+'</span><em class="'+(rn>=0?'u':'d')+'">'+(rn>=0?'+':'')+rn.toFixed(2)+'R</em><button id="ksdm" type="button" aria-label="Hide signal bar">\u25be</button></div>'+
       '<div class="kd-g">'+cell('Entry',ks.avgEnt)+cell(be?'SL (BE)':ks.beLocked?'SL (trail)':'SL',ks.sl,be||ks.beLocked?'':'d')+cell('TP1'+(tp1ok?' \u2713':''),ks.tp1,'u')+(ks.tpm>0?cell('TP2'+(tp2ok?' \u2713':''),ks.tpm,'u'):'')+cell(ks.tpm>0?'TP3':'Target',ks.tp2,'u')+'</div>'+
       '<div class="kd-rw '+(rs?rs.c:'')+'"><span>'+esc2(rs?rs.t:'RAW: not enough candles yet')+'</span><button id="ksdr" type="button">RAW</button></div>';
     dock.hidden=false}catch(e){dock.hidden=true;pill.hidden=true}}
@@ -7188,7 +7206,7 @@ SEC.forEach(function(s){html+='<div class="gt-t">'+s[0]+'</div><div class="gt-c"
   var k=rows.length;rows.push(r);
   var imp=r[0]==='@bkp';html+='<button class="gt-r'+(imp?' gt-imp':'')+'" type="button" data-k="'+k+'"><span class="gt-i">'+ico(r[1])+'</span><span class="gt-x2"><b>'+r[2]+(imp?'<span class="gt-bdg">IMPORTANT</span>':'')+'</b><small>'+r[3]+'</small></span>'+
    (r[4]==='sw'||r[4]==='sw2'||r[4]==='swls'?'<span class="gt-sw"></span>':r[4]==='val'?'<span class="gt-v"></span>':'<span class="gt-go">'+ico('chev')+'</span>')+'</button>'});html+='</div>'});
-html+='<div class="gt-f">Build gx100<br>'+(window.__bootLine?window.__bootLine():'')+'Trend is a research tool. Paper-test only, not financial advice.<br>No real money until the Lab shows proof.</div></div>';
+html+='<div class="gt-f">Build gx102<br>'+(window.__bootLine?window.__bootLine():'')+'Trend is a research tool. Paper-test only, not financial advice.<br>No real money until the Lab shows proof.</div></div>';
 P.innerHTML=html;document.body.appendChild(P);
 var DP2=null;window.addEventListener('beforeinstallprompt',function(e){DP2=e});window.addEventListener('appinstalled',function(){DP2=null;try{sync()}catch(x){}});
 function attOff(){try{return JSON.parse(localStorage.getItem('cofr-att-off'))===true}catch(e){return false}}
@@ -8016,8 +8034,8 @@ function rsgTag(r){
   if(e.err)return '<span class="rsg w">Signal unknown (no data)</span>';
   if(e.few)return '<span class="rsg w">Too few candles on '+esc(tf)+' (new coin), no signal check</span>';
   if(e.na)return '<span class="rsg w">Signal not checked on '+esc(tf)+' (your Prime script runs on one timeframe only)</span>';
-  if(!e.on)return '<span class="rsg n">No open signal on '+esc(tf)+'</span>';
-  return '<span class="rsg '+(e.dir>0?'u':'d')+'">'+(e.dir>0?'BUY':'SELL')+' signal open on '+esc(tf)+' &middot; '+(e.r>=0?'+':'')+e.r.toFixed(2)+'R'+(e.hit>0?' &middot; TP'+e.hit+' &#10003;':'')+'</span>';
+  if(!e.on)return '<span class="rsg n">No signal on '+esc(tf)+'</span>';
+  return '<span class="rsg '+(e.dir>0?'u':'d')+'">Active signal on '+esc(tf)+' &middot; '+(e.dir>0?'BUY':'SELL')+' &middot; '+(e.r>=0?'+':'')+e.r.toFixed(2)+'R'+(e.hit>0?' &middot; TP'+e.hit+' &#10003;':'')+'</span>';
 }
 function rsgCheck(r){
   var iv=rsgTf(r),key=rsgKey(r),sym=r.sym;
