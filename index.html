@@ -6823,6 +6823,7 @@ function sgcOpen(key){
   document.addEventListener('click',function(e){
     var el=document.getElementById('sgc');if(!el||!el.classList.contains('on'))return;
     if(e.target===el||e.target.id==='sgx'){el.classList.remove('on');return}
+    if(e.target.id==='sgraw'){el.classList.remove('on');try{rwOpen()}catch(x){}return}
     var o=e.target.closest('#sgo');if(o){var ix=parseInt(o.dataset.k,10),r=ix>=0?{}:null;
       el.classList.remove('on');if(!r)return;var z=-1,tfx=o.dataset.t||SC.tf;for(var q=0;q<TFS.length;q++)if(TFS[q][0]===tfx)z=q;if(z>=0)setTF(z);selectCoin(ix);scrClose()}
   });
@@ -6832,6 +6833,16 @@ window.__sgc=sgcOpen;
 /* gx93: reference-style signal card for the coin on the chart */
 function sgkEma(c,n){var k=2/(n+1),e=c[0],i;for(i=1;i<c.length;i++)e=c[i]*k+e*(1-k);return e}
 function sgkRsi(c,n){if(c.length<n+2)return NaN;var g=0,l=0,i,d;for(i=1;i<=n;i++){d=c[i]-c[i-1];if(d>0)g+=d;else l-=d}g/=n;l/=n;for(i=n+1;i<c.length;i++){d=c[i]-c[i-1];g=(g*(n-1)+(d>0?d:0))/n;l=(l*(n-1)+(d<0?-d:0))/n}return l===0?100:100-100/(1+g/l)}
+function rawSig(ks,B){try{
+  if(!ks||!B||B.length<60||typeof rwRead!=='function')return null;
+  var n=B.length,key=COIN+'|'+(TFS[TFI]?TFS[TFI][0]:'')+'|'+B[n-1].t+'|'+Math.floor(Date.now()/15000);
+  if(rawSig.k!==key){rawSig.k=key;rawSig.v=rwRead(B)}
+  var vd=rawSig.v.vd,d=ks.dir,nm=function(x){return x>0?'BUY':'SELL'};
+  if(vd.cls==='both')return vd.dir===d?{s:'agree',t:'RAW agrees: Flow and Momentum say '+nm(d),c:'u',dim:false}:{s:'against',t:'RAW is against: Flow and Momentum say '+nm(vd.dir),c:'d',dim:true};
+  if(vd.cls==='conf')return {s:'skip',t:'RAW says SKIP: Flow and Momentum disagree',c:'d',dim:true};
+  if(vd.cls==='none')return {s:'none',t:'RAW has no clear view',c:'',dim:false};
+  return {s:'weak',t:'RAW is weak: only one agent has a view ('+(vd.cls==='W'?'Flow':vd.cls==='M'?'Momentum':'Liquidity')+' says '+nm(vd.dir)+')',c:'',dim:false}
+}catch(e){return null}}
 function sgkHtml(ks,B,px,coin,tf,per){
   var d=ks.dir,dist=ks.dist>0?ks.dist:(Math.abs(ks.avgEnt-ks.sl)||1),n=B.length,c=[],i,R=function(p){return (p-ks.avgEnt)*d/dist},
       pc=function(v){var q=(v/px-1)*100;return (q>=0?'+':'')+q.toFixed(2)+'%'},
@@ -6848,13 +6859,14 @@ function sgkHtml(ks,B,px,coin,tf,per){
   var r2=ks.tpm>0?ks.tpm:ks.avgEnt+d*2*dist,has2=ks.lad?true:ks.tp1>0&&(r2-ks.tp1)*d>0&&(ks.tp2-r2)*d>0,be=ks.beLocked&&Math.abs(ks.sl-ks.avgEnt)<=dist*1e-6;
   var tp1ok=ks.beLocked||ok(ks.tp1),tp2ok=ks.lad?ks.lad.hit>=2:ok(r2),tgt=/TARGET/.test(ks.status||''),rn=R(px);
   var stat=ks.active?('Active'+(tp1ok?' \u00b7 TP1 hit':'')+(has2&&tp2ok?' \u00b7 TP2 hit':'')+(ks.beLocked?(be?' \u00b7 SL at BE':' \u00b7 SL trailing'):'')):String(ks.status||'').replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF\uFE0F]/gu,'').trim();
-  var tot=ks.wins+ks.losses,wr=tot?Math.round(ks.wins/tot*100):0;
-  var h='<div class="sg-top"><div><div class="sg-c">'+esc(coin)+'USDT \u00b7 '+esc(tf)+'</div><div class="sg-p">'+sgf(px)+'</div></div><div class="sg-b '+(d>0?'b':'s')+'">'+(d>0?'BUY':'SELL')+'</div></div>'+
+  var tot=ks.wins+ks.losses,wr=tot?Math.round(ks.wins/tot*100):0,rs=rawSig(ks,B);
+  var h='<div class="sg-top'+(rs&&rs.dim?' rdim':'')+'"><div><div class="sg-c">'+esc(coin)+'USDT \u00b7 '+esc(tf)+'</div><div class="sg-p">'+sgf(px)+'</div></div><div class="sg-b '+(d>0?'b':'s')+'">'+(d>0?'BUY':'SELL')+'</div></div>'+
    row('Market trend',(up?'Uptrend \u00b7 above ':'Downtrend \u00b7 below ')+K.ema+' EMA',rsi===rsi?'RSI '+rsi.toFixed(1):'',up?'u':'d')+
    row((d>0?'BUY':'SELL')+' signal',tm,ago+' closed bars ago',ago>3?'d':'')+
    row('Trade status',esc(stat),'now '+(rn>=0?'+':'')+rn.toFixed(2)+'R',ks.active?(rn>=0?'u':'d'):'')+
    row('Signal strength',stars?starTxt(stars):'Not rated',stars?stars+' of 7':'',stars>=6?'u':'')+
    row('Volume confirmation',vq[0],vr===vr?vr.toFixed(2)+'\u00d7 20-bar avg':'',vq[1])+
+   row('RAW check',rs?(rs.s==='agree'?'Agrees':rs.s==='against'?'Against':rs.s==='skip'?'SKIP':rs.s==='weak'?'Weak':'No view'):'Not ready',rs?(rs.s==='agree'?'Flow + Momentum agree':rs.s==='against'?'Flow + Momentum say the other way':rs.s==='skip'?'Flow and Momentum disagree':rs.s==='weak'?'only one agent has a view':'no agent has a view'):'needs more candles',rs?rs.c:'')+
    row('Entry',sgf(ks.avgEnt),pc(ks.avgEnt))+
    row(be?'Current SL \u00b7 moved to BE':ks.beLocked?'Current SL \u00b7 trailing':'SL','<span class="'+(ks.beLocked?'':'d')+'">'+sgf(ks.sl)+'</span>',pc(ks.sl))+
    row('TP1 \u00b7 1:'+R(ks.tp1).toFixed(1)+(tp1ok?' \u2713':''),'<span class="u">'+sgf(ks.tp1)+'</span>',pc(ks.tp1))+
@@ -6864,7 +6876,7 @@ function sgkHtml(ks,B,px,coin,tf,per){
    (function(){try{var rk=K.cap*K.risk/100,q=rk/dist,lv=Math.max(1,K.lev||1);return row('Position size','Qty '+fq(q),'Margin $'+(q*ks.avgEnt/lv).toFixed(2)+' ('+lv+'x) \u00b7 Risk $'+rk.toFixed(2))}catch(e){return ''}})()+
    row('History',tot?tot+' trades':'No closed trades yet',tot?'Win rate '+wr+'%':'',tot?(wr>=50?'u':'d'):'');
   h+='<div class="sg-sz">'+(ks.lad?'Rule: one third of the trade closes at each target (1R, 2R, 3R). After TP1 the stop moves to entry, so the rest cannot lose. NOT PROVEN.':'TP2 is only an extra level to look at (info). This signal uses the old rule: TP1, then it protects the entry, then the final target.')+'</div>';
-  h+='<div class="sg-f">Paper trade only. NOT PROVEN. Keep risk small, always use a SL, do not raise leverage. This is not financial advice.</div><div class="sg-btn"><button class="btn" id="sgx">Close</button></div>';
+  h+='<div class="sg-f">Paper trade only. NOT PROVEN. Keep risk small, always use a SL, do not raise leverage. This is not financial advice.</div><div class="sg-btn"><button class="btn" id="sgraw">Open RAW</button><button class="btn" id="sgx">Close</button></div>';
   return h}
 function sgkOpen(){var ks=S.kub&&S.kub.st;if(!ks||!ks.active||!ks.eObj||!S.bars||!S.bars.length)return;
   var el=document.getElementById('sgc');if(!el)return;
@@ -6876,7 +6888,7 @@ function sgkOpen(){var ks=S.kub&&S.kub.st;if(!ks||!ks.active||!ks.eObj||!S.bars|
   var pill=document.createElement('button');pill.id='ksp';pill.type='button';pill.hidden=true;document.body.appendChild(pill);
   function sv(k,v){try{localStorage.setItem(k,v)}catch(e){}}
   pill.onclick=function(){mode='open';sv(KD,mode);upd()};
-  dock.onclick=function(e){if(e.target.closest('#ksdm')){mode='min';sv(KD,mode);upd();return}sgkOpen()};
+  dock.onclick=function(e){if(e.target.closest('#ksdm')){mode='min';sv(KD,mode);upd();return}if(e.target.closest('#ksdr')){e.stopPropagation();try{rwOpen()}catch(x){}return}sgkOpen()};
   /* the small Tools button: zoom, FLOW, RAW and the agreement button live inside it */
   var zm=document.getElementById('zoom');
   if(zm){var tb=document.createElement('button');tb.id='cztools';tb.type='button';tb.textContent='Tools';tb.setAttribute('aria-label','Chart tools');zm.insertBefore(tb,zm.firstChild);
@@ -6884,7 +6896,7 @@ function sgkOpen(){var ks=S.kub&&S.kub.st;if(!ks||!ks.active||!ks.eObj||!S.bars|
     tb.onclick=function(e){e.stopPropagation();tools=!tools;sv(KT,tools?'1':'0');ap()}}
   function esc2(s){return esc(String(s))}
   function upd(){try{
-    var sg=document.getElementById('sgc'),on=NAVCUR==='chart'&&!(sg&&sg.classList.contains('on'));
+    var sg=document.getElementById('sgc'),rp=document.getElementById('rwp'),on=NAVCUR==='chart'&&!(sg&&sg.classList.contains('on'))&&!(rp&&!rp.hidden);
     var kb=S.kub;
     if(!on||!kb||!S.bars||!S.bars.length){dock.hidden=true;pill.hidden=true;return}
     var ks=kb.st,tf=TFS[TFI]?TFS[TFI][0]:'',act=!!(ks&&ks.active&&ks.eObj&&!kb.warm),px=S.price>0?S.price:S.bars[S.bars.length-1].c;
@@ -6898,9 +6910,11 @@ function sgkOpen(){var ks=S.kub&&S.kub.st;if(!ks||!ks.active||!ks.eObj||!S.bars|
       dock.innerHTML='<div class="kd-h"><b>'+esc2(stt)+'</b><span>'+esc2(COIN+' '+tf)+(last?' \u00b7 last: '+esc2(last):'')+'</span><button id="ksdm" type="button" aria-label="Hide signal bar">\u25be</button></div>';
       dock.hidden=false;return}
     var tp1ok=ks.beLocked,tp2ok=ks.lad?ks.lad.hit>=2:false,cell=function(l,v,c){return '<div class="kd-c"><i>'+l+'</i><b class="'+(c||'')+'">'+sgf(v)+'</b></div>'};
-    var be=ks.beLocked&&Math.abs(ks.sl-ks.avgEnt)<=dist*1e-6;
+    var be=ks.beLocked&&Math.abs(ks.sl-ks.avgEnt)<=dist*1e-6,rs=rawSig(ks,S.bars);
+    dock.className=cls+(rs&&rs.dim?' rdim':'');
     dock.innerHTML='<div class="kd-h"><b>'+(ks.dir>0?'BUY':'SELL')+' signal</b><span>'+esc2(ago)+'</span><em class="'+(rn>=0?'u':'d')+'">'+(rn>=0?'+':'')+rn.toFixed(2)+'R</em><button id="ksdm" type="button" aria-label="Hide signal bar">\u25be</button></div>'+
-      '<div class="kd-g">'+cell('Entry',ks.avgEnt)+cell(be?'SL (BE)':ks.beLocked?'SL (trail)':'SL',ks.sl,be||ks.beLocked?'':'d')+cell('TP1'+(tp1ok?' \u2713':''),ks.tp1,'u')+(ks.tpm>0?cell('TP2'+(tp2ok?' \u2713':''),ks.tpm,'u'):'')+cell(ks.tpm>0?'TP3':'Target',ks.tp2,'u')+'</div>';
+      '<div class="kd-g">'+cell('Entry',ks.avgEnt)+cell(be?'SL (BE)':ks.beLocked?'SL (trail)':'SL',ks.sl,be||ks.beLocked?'':'d')+cell('TP1'+(tp1ok?' \u2713':''),ks.tp1,'u')+(ks.tpm>0?cell('TP2'+(tp2ok?' \u2713':''),ks.tpm,'u'):'')+cell(ks.tpm>0?'TP3':'Target',ks.tp2,'u')+'</div>'+
+      '<div class="kd-rw '+(rs?rs.c:'')+'"><span>'+esc2(rs?rs.t:'RAW: not enough candles yet')+'</span><button id="ksdr" type="button">RAW</button></div>';
     dock.hidden=false}catch(e){dock.hidden=true;pill.hidden=true}}
   setInterval(upd,1200);upd();
 })();
@@ -7174,7 +7188,7 @@ SEC.forEach(function(s){html+='<div class="gt-t">'+s[0]+'</div><div class="gt-c"
   var k=rows.length;rows.push(r);
   var imp=r[0]==='@bkp';html+='<button class="gt-r'+(imp?' gt-imp':'')+'" type="button" data-k="'+k+'"><span class="gt-i">'+ico(r[1])+'</span><span class="gt-x2"><b>'+r[2]+(imp?'<span class="gt-bdg">IMPORTANT</span>':'')+'</b><small>'+r[3]+'</small></span>'+
    (r[4]==='sw'||r[4]==='sw2'||r[4]==='swls'?'<span class="gt-sw"></span>':r[4]==='val'?'<span class="gt-v"></span>':'<span class="gt-go">'+ico('chev')+'</span>')+'</button>'});html+='</div>'});
-html+='<div class="gt-f">Build gx99<br>'+(window.__bootLine?window.__bootLine():'')+'Trend is a research tool. Paper-test only, not financial advice.<br>No real money until the Lab shows proof.</div></div>';
+html+='<div class="gt-f">Build gx100<br>'+(window.__bootLine?window.__bootLine():'')+'Trend is a research tool. Paper-test only, not financial advice.<br>No real money until the Lab shows proof.</div></div>';
 P.innerHTML=html;document.body.appendChild(P);
 var DP2=null;window.addEventListener('beforeinstallprompt',function(e){DP2=e});window.addEventListener('appinstalled',function(){DP2=null;try{sync()}catch(x){}});
 function attOff(){try{return JSON.parse(localStorage.getItem('cofr-att-off'))===true}catch(e){return false}}
@@ -8997,6 +9011,9 @@ header.bar.top .btn:not(.on){background:rgba(255,255,255,.06)!important;border:1
 #ksd{position:fixed;left:10px;right:10px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:70;padding:10px 12px 11px;border-radius:18px;background:linear-gradient(180deg,rgba(20,29,46,.96),rgba(10,15,24,.97));border:1px solid rgba(255,255,255,.14);box-shadow:0 10px 30px rgba(0,0,0,.55);backdrop-filter:blur(8px);cursor:pointer;color:#e8eef8;font:600 12px var(--ui)}
 #ksd[hidden]{display:none}
 #ksd.b{border-left:4px solid #19c37d}#ksd.s{border-left:4px solid #ff5a64}
+#ksd.rdim .kd-h,#ksd.rdim .kd-g{opacity:.55}.sg-top.rdim{opacity:.55}
+#ksd .kd-rw{display:flex;align-items:center;gap:8px;margin-top:8px;font:600 11.5px var(--ui);color:#8fa3bf}#ksd .kd-rw span{flex:1;min-width:0;line-height:1.3}#ksd .kd-rw.u{color:#35d07f}#ksd .kd-rw.d{color:#ff8a92}
+#ksd .kd-rw button{border:0;background:rgba(255,255,255,.1);color:#e8eef8;border-radius:10px;min-height:30px;padding:0 14px;font:800 12px var(--ui);cursor:pointer}
 #ksd .kd-h{display:flex;align-items:center;gap:8px;min-width:0}
 #ksd .kd-h b{font:800 14px var(--ui);white-space:nowrap}
 #ksd.b .kd-h b{color:#35d07f}#ksd.s .kd-h b{color:#ff7b84}#ksd.n .kd-h b{color:#cdd8ea}
