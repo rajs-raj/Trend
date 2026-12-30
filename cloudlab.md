@@ -22,9 +22,9 @@ Only 21 closed trades. Too few to conclude anything. Need 30+, better 100+.
 | CRCLB | SELL | 3 | +0.00R |
 | SUPER | SELL | 3 | +0.00R |
 | YB | BUY | 3 | +0.00R |
-| SKY | SELL | 3 | -0.22R |
-| ALLO | BUY | 4 | -0.19R |
-| OPG | SELL | 3 | -0.15R |
+| SKY | SELL | 3 | -0.21R |
+| ALLO | BUY | 4 | -0.18R |
+| OPG | SELL | 3 | -0.18R |
 | TLM | SELL | 3 | +0.07R |
 
 ## Closed (latest 30)
