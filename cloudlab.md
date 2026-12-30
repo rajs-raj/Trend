@@ -18,11 +18,11 @@ Only 19 closed trades. Too few to conclude anything. Need 30+, better 100+.
 
 | Coin | Side | Stars | Now |
 |---|---|---|---|
-| SKY | SELL | 3 | -0.10R |
-| ALLO | BUY | 4 | -0.06R |
-| OPG | SELL | 3 | +0.09R |
+| SKY | SELL | 3 | -0.11R |
+| ALLO | BUY | 4 | -0.10R |
+| OPG | SELL | 3 | +0.11R |
 | TLM | SELL | 3 | +0.20R |
-| KAITO | SELL | 3 | +0.10R |
+| KAITO | SELL | 3 | +0.09R |
 
 ## Closed (latest 30)
 
