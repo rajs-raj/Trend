@@ -1,4 +1,4 @@
-// Trend Core (rules "TC1"): a slow daily trend follower that runs as a PAPER test in Cloud Lab.
+// Trend Core (rules "TC2"): a slow daily trend follower that runs as a PAPER test in Cloud Lab.
 // NOT PROVEN. Paper only. Rules are frozen: if you change a rule, the trade count starts again.
 // Runs once a day on GitHub Actions just after the daily candle closes (00:00 UTC = 05:30 IST).
 // Reads/writes trendcore.json (state) and trendcore.md (report) in the current folder (or TC_DIR).
@@ -6,7 +6,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const RULES = 'TC1';
+const RULES = 'TC2';
 const DIR = process.env.TC_DIR || '.';
 const STATE_F = path.join(DIR, 'trendcore.json');
 const MD_F = path.join(DIR, 'trendcore.md');
@@ -31,7 +31,8 @@ const P = {
   riskBy: { 3: 0.005, 2: 0.0033, 1: 0.0017 },  // risk per trade by number of models that agree
   ddR: 5, ddMult: 0.5,                          // 5R below the peak: halve the risk
   maxPos: 4, maxRisk: 0.02, maxLev: 3,          // at most 4 positions, 2% open risk, 3x leverage
-  fee: 0.001,                                   // 0.1% each side (fee + slippage)
+  fee: 0.001,                                   // 0.1% fee each side (Binance spot taker rate, on purpose a bit high)
+  slip: 0.0015,                                 // TC2: 0.15% slippage each side, on top of the fee. Buys fill higher, sells fill lower.
   fundDay: +(process.env.TC_FUND || 0.0003),    // assumed funding cost per day held (0.01% every 8h). An assumption, not real data
   costMaxR: 0.10,                               // skip a trade if costs are more than 10% of 1R
   holdGuess: 10,                                // days used to guess funding when judging the cost rule
@@ -134,7 +135,7 @@ function emptyState() {
   return { rules: RULES, created: nowMs(), lastDay: 0, realized: 0, cumR: 0, peakR: 0, pos: [], tr: [], lastSummary: 0, kill: null, log: [] };
 }
 function loadState() {
-  try { const s = JSON.parse(fs.readFileSync(STATE_F, 'utf8')); if (s && Array.isArray(s.pos) && Array.isArray(s.tr)) return s; } catch (e) {}
+  try { const s = JSON.parse(fs.readFileSync(STATE_F, 'utf8')); if (s && Array.isArray(s.pos) && Array.isArray(s.tr)) { if (s.rules !== RULES) { console.log('rules changed', s.rules, '->', RULES, ': counter starts again (old closed trades:', s.tr.length, ')'); return emptyState(); } return s; } } catch (e) {}
   return emptyState();
 }
 const equityOf = S => P.equity0 + S.realized;
@@ -165,10 +166,12 @@ function stepDay(S, T, D, uniSyms, evs) {
     if (i === undefined) { p.miss = (p.miss || 0) + 1; continue; }
     const b = d.bars[i];
     p.days++; p.last = b.c;
-    let reason = null;
-    if (b.c < p.stop) reason = p.stop > p.stop0 + 1e-12 ? 'TRAIL' : 'STOP';
-    else if (i >= P.lowExit && b.c < lowestLow(d.bars, i, P.lowExit)) reason = 'LOW20';
-    if (reason) { closePos(S, p, T, b.c, reason, evs); closedToday.add(p.sym); continue; }
+    let reason = null, xpx = 0;
+    if (b.l <= p.stop) {   // TC2: the stop is a real stop order. It fires during the day; on a gap down it fills at the open (worse than the stop).
+      reason = p.stop > p.stop0 + 1e-12 ? 'TRAIL' : 'STOP';
+      xpx = Math.min(p.stop, b.o) * (1 - P.slip);
+    } else if (i >= P.lowExit && b.c < lowestLow(d.bars, i, P.lowExit)) { reason = 'LOW20'; xpx = b.c * (1 - P.slip); }
+    if (reason) { closePos(S, p, T, xpx, reason, evs); closedToday.add(p.sym); continue; }
     if (b.c > p.hc) p.hc = b.c;
     const ns = p.hc - P.stopATR * d.atr[i];
     if (ns > p.stop) { p.stop = ns; }
@@ -193,12 +196,12 @@ function stepDay(S, T, D, uniSyms, evs) {
     });
     cands.sort((x, y) => y.v - x.v || x.rank - y.rank);
     for (const c of cands) {
-      const eq = equityOf(S), b = c.d.bars[c.i], entry = b.c, stop0 = entry - P.stopATR * c.a;
+      const eq = equityOf(S), b = c.d.bars[c.i], entry = b.c * (1 + P.slip), stop0 = b.c - P.stopATR * c.a;
       const base = c.sym.slice(0, -4);
       if (S.pos.length >= P.maxPos) { skipped.push(base + ': max 4 positions'); continue; }
       if (!(stop0 > 0)) { skipped.push(base + ': stop below zero'); continue; }
       const dist = entry - stop0;
-      const costR = (2 * P.fee + P.fundDay * P.holdGuess) * entry / dist;
+      const costR = (2 * (P.fee + P.slip) + P.fundDay * P.holdGuess) * entry / dist;
       if (costR > P.costMaxR) { skipped.push(base + ': costs ' + r2(costR * 100) + '% of 1R'); continue; }
       const rp = P.riskBy[c.v] * (halved(S) ? P.ddMult : 1);
       if (openRisk(S) + rp > P.maxRisk + 1e-12) { skipped.push(base + ': total open risk would pass 2%'); continue; }
@@ -207,7 +210,7 @@ function stepDay(S, T, D, uniSyms, evs) {
       if (qty * entry > room) { qty = room / entry; capped = true; }
       if (!(qty * entry >= 10)) { skipped.push(base + ': leverage room 3x used up'); continue; }
       const riskAmt = qty * dist;
-      const pos = { sym: c.sym, base, entryT: T, entry, qty, stop0, stop: stop0, hc: entry, votes: c.v, riskPct: +(riskAmt / eq * 100).toFixed(3), riskAmt, notional: qty * entry, days: 0, last: entry, capped };
+      const pos = { sym: c.sym, base, entryT: T, entry, qty, stop0, stop: stop0, hc: b.c, votes: c.v, riskPct: +(riskAmt / eq * 100).toFixed(3), riskAmt, notional: qty * entry, days: 0, last: entry, capped };
       S.pos.push(pos);
       evs.push({ type: 'ENTRY', p: pos, T, halved: halved(S) });
     }
@@ -236,13 +239,13 @@ const NOTE = 'Paper test. NOT PROVEN. Leverage 3x at most.';
 function msgEntry(e) {
   const p = e.p;
   return { title: '🟢 Trend Core BUY ' + p.base + ' · ' + p.votes + '/3 models',
-    message: 'Daily close ' + fmt(p.entry) + '\nFirst stop ' + fmt(p.stop0) + ' (' + r2((p.entry - p.stop0) / p.entry * 100) + '% away)\nRisk ' + p.riskPct + '% of the account' + (e.halved ? ' (halved: account is 5R below its peak)' : '') + (p.capped ? ' (size cut by the 3x limit)' : '') +
+    message: 'Daily close about ' + fmt(p.entry) + '\nFirst stop ' + fmt(p.stop0) + ' (' + r2((p.entry - p.stop0) / p.entry * 100) + '% away)\nRisk ' + p.riskPct + '% of the account' + (e.halved ? ' (halved: account is 5R below its peak)' : '') + (p.capped ? ' (size cut by the 3x limit)' : '') +
       '\nNo profit target. Exit when the trailing stop or the 20-day low breaks.\n' + NOTE, tags: ['green_circle'] };
 }
 function msgExit(e) {
   const t = e.t, lab = { STOP: '❌ first stop hit', TRAIL: t.r > 0 ? '✅ trailing stop hit' : '🛡️ trailing stop hit', LOW20: t.r > 0 ? '✅ 20-day low broken' : '❌ 20-day low broken' }[t.reason] || t.reason;
   return { title: 'Trend Core ' + t.base + ' closed: ' + lab + ' ' + (t.r >= 0 ? '+' : '') + t.r.toFixed(2) + 'R',
-    message: 'Entry ' + fmt(t.entry) + ' → exit ' + fmt(t.exit) + ' after ' + t.days + ' days (after 0.1% fees each side and assumed funding).\nIf you are in this trade, close it. The plan is over.\n' + NOTE, tags: [t.r > 0 ? 'white_check_mark' : 'x'] };
+    message: 'Entry ' + fmt(t.entry) + ' → exit ' + fmt(t.exit) + ' after ' + t.days + ' days (after 0.1% fee and 0.15% slippage each side, and assumed funding).\nIf you are in this trade, close it. The plan is over.\n' + NOTE, tags: [t.r > 0 ? 'white_check_mark' : 'x'] };
 }
 function msgSummary(S, T, info) {
   const lines = S.pos.map(p => p.base + ': close ' + fmt(p.last) + ' · stop ' + fmt(p.stop) + ' · ' + r2((p.last - p.entry) / (p.entry - p.stop0)) + 'R');
@@ -302,12 +305,14 @@ function mdReport(S, uni, info, T) {
   L.push('');
   L.push('## What this test assumes (read this)');
   L.push('- Prices are Binance spot daily candles (00:00 UTC close) as a stand-in for the perpetual futures. Futures prices and real funding are not used.');
-  L.push('- Entry and exit are filled at the daily close. In real life you fill at the next open, so results can differ.');
-  L.push('- Costs: 0.1% each side. Funding is a fixed guess (0.03% per day held), not real data.');
+  L.push('- Entry is filled at the daily close plus 0.15% slippage. A close-based exit (20-day low) is filled at the close minus 0.15%. Crypto trades 24/7, so the next open is almost the same price as the close.');
+  L.push('- Costs: 0.1% fee plus 0.15% slippage each side (0.5% round trip). Funding is a fixed guess (0.03% per day held), not real data.');
   L.push('- Risk per trade: 0.5% when all 3 models agree, 0.33% for 2, 0.17% for 1. Max 4 positions, 2% open risk, 3x leverage. Risk halves when 5R below the peak.');
   L.push('- Up to the top ' + P.top + ' coins by 30-day volume are used, but only if their 30-day average daily volume is at least $' + Math.round(P.minVol / 1e6) + 'M. This number is a placeholder. (Version 1 used the top 15.)');
   L.push('- When BTC falls below its 100-day average: no new trades. Open trades follow their own exits (trailing stop or 20-day low).');
-  L.push('- Exits are checked only on the daily close, so a stop can be passed by a big move during the day. A real stop order would behave differently.');
+  L.push('- The stop is treated as a real stop order: if the day low touches it, the trade exits at the stop (or at the open if the price gapped below it), minus 0.15% slippage. The trailing stop is raised once a day after the close.');
+  L.push('- Expect long losing streaks. Even a good trend system has 9 losses in a row about half of the time and 15 in a row in bad runs. Never risk more than 1% of your account per trade.');
+  L.push('- TC2 replaced TC1 on 2026-12-31 (more realistic costs and stops). The trade counter started again at 0.');
   L.push('- Missed days are replayed in order when the scan runs again (up to ' + P.catchup + ' days).');
   return L.join('\n') + '\n';
 }
