@@ -20,9 +20,9 @@ const nowMs = () => (process.env.TC_NOW ? +process.env.TC_NOW : Date.now());
 // ---- the frozen rules (values come from the written strategy, nothing here was tuned on data) ----
 const P = {
   equity0: +(process.env.TC_EQUITY || 10000),   // paper account, USDT
-  top: 15,                                      // top 15 coins by 30-day volume
+  top: 100,                                     // up to the top 100 coins by 30-day volume (v1.1; v1 used 15)
   minAgeBars: 180,                              // coin must be at least 180 days old
-  minVolLow: +(process.env.TC_MINVOL || 20e6),  // coins ranked 11-15 need this 30-day average daily volume (USDT). PLACEHOLDER, user said "to be decided later"
+  minVol: +(process.env.TC_MINVOL || 30e6),     // every coin needs this 30-day average daily volume (USDT) to be in the list. PLACEHOLDER (v1.1), to be reviewed after the first runs
   btcMA: 100,                                   // BTC daily close above its 100-day average: BUY allowed
   models: [20, 55, 100],                        // 3 models vote: close above the highest high of the last 20 / 55 / 100 days
   atrN: 20,                                     // ATR (Wilder) over 20 days
@@ -101,7 +101,7 @@ async function buildUniverse(now, extraSyms) {
   let c = tk.filter(x => x.symbol.endsWith('USDT')).map(x => ({ sym: x.symbol, base: x.symbol.slice(0, -4), qv: +x.quoteVolume }))
     .filter(x => !STABLE[x.base] && !(x.base.endsWith('UP') && bases.has(x.base.slice(0, -2))) && !(x.base.endsWith('DOWN') && bases.has(x.base.slice(0, -4))) && x.qv > 0);
   c.sort((a, b) => b.qv - a.qv);
-  c = c.slice(0, 40);
+  c = c.slice(0, 140);   // candidates by 24h volume; the final list is cut by 30-day volume below
   if (!c.find(x => x.sym === 'BTCUSDT')) c.push({ sym: 'BTCUSDT', base: 'BTC', qv: 0 });
   if (!c.find(x => x.sym === 'ETHUSDT')) c.push({ sym: 'ETHUSDT', base: 'ETH', qv: 0 });
   const D = {}, meta = [];
@@ -116,7 +116,7 @@ async function buildUniverse(now, extraSyms) {
   let uni = [];
   for (const m of elig) {
     if (uni.length >= P.top) break;
-    if (uni.length >= 10 && m.v30 < P.minVolLow) continue;
+    if (m.v30 < P.minVol) continue;
     uni.push(m);
   }
   for (const must of ['BTCUSDT', 'ETHUSDT']) {   // BTC and ETH are always in
@@ -297,7 +297,7 @@ function mdReport(S, uni, info, T) {
   } else L.push('None yet.');
   if (info && info.skipped && info.skipped.length) { L.push(''); L.push('Skipped today: ' + info.skipped.join('; ')); }
   L.push('');
-  L.push('## Coins watched today');
+  L.push('## Coins watched today' + (uni && uni.length ? ' (' + uni.length + ')' : ''));
   L.push(uni && uni.length ? uni.map(u => '#' + u.rank + ' ' + u.base + ' ($' + Math.round(u.v30 / 1e6) + 'M/day)').join(' · ') : 'none');
   L.push('');
   L.push('## What this test assumes (read this)');
@@ -305,7 +305,7 @@ function mdReport(S, uni, info, T) {
   L.push('- Entry and exit are filled at the daily close. In real life you fill at the next open, so results can differ.');
   L.push('- Costs: 0.1% each side. Funding is a fixed guess (0.03% per day held), not real data.');
   L.push('- Risk per trade: 0.5% when all 3 models agree, 0.33% for 2, 0.17% for 1. Max 4 positions, 2% open risk, 3x leverage. Risk halves when 5R below the peak.');
-  L.push('- Coins ranked 11-15 are used only if their 30-day average daily volume is at least $' + Math.round(P.minVolLow / 1e6) + 'M. This number is a placeholder.');
+  L.push('- Up to the top ' + P.top + ' coins by 30-day volume are used, but only if their 30-day average daily volume is at least $' + Math.round(P.minVol / 1e6) + 'M. This number is a placeholder. (Version 1 used the top 15.)');
   L.push('- When BTC falls below its 100-day average: no new trades. Open trades follow their own exits (trailing stop or 20-day low).');
   L.push('- Exits are checked only on the daily close, so a stop can be passed by a big move during the day. A real stop order would behave differently.');
   L.push('- Missed days are replayed in order when the scan runs again (up to ' + P.catchup + ' days).');
