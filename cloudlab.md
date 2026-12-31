@@ -18,13 +18,13 @@ Rule: one third closes at each of 3 targets (1R, 2R, 3R). After TP1 the stop mov
 
 | Coin | Side | Stars | Now |
 |---|---|---|---|
-| NIL | SELL | 3 | +0.23R |
-| AVNT | SELL | 3 | +0.58R |
-| LUNC | SELL | 3 | +0.17R |
-| SAGA | SELL | 3 | -0.14R |
+| NIL | SELL | 3 | +0.19R |
+| AVNT | SELL | 3 | +0.62R |
+| LUNC | SELL | 3 | +0.21R |
+| SAGA | SELL | 3 | -0.13R |
 | CRCLB | SELL | 3 | +0.15R |
-| SUPER | SELL | 3 | +0.00R |
-| SKY | SELL | 3 | +0.06R |
+| SUPER | SELL | 3 | -0.02R |
+| SKY | SELL | 3 | +0.05R |
 | ALLO | BUY | 4 | -0.28R |
 
 ## Closed (latest 30)
