@@ -3474,7 +3474,7 @@ function open(){
   var npf=fetch('news.json?t='+Math.floor(Date.now()/300000)).then(function(x){return x.ok?x.json():null}).catch(function(){return null});
   var hpf=fetch('history.json?t='+Math.floor(Date.now()/86400000)).then(function(x){return x.ok?x.json():null}).catch(function(){return null});
   Promise.all([htf(SYM,'4h'),htf(SYM,'1h'),dp,htf(SYM,hv),npf,hpf]).then(function(r){DIARY=r[2];NEWS=r[4];HIST=r[5];
-    var g;try{HT={h4:r[0],h1:r[1]};g=read(B.slice(),r[3]?r[3].tr:null,trendOf(B.map(function(c){return c.c})));MATH=mathCalc(B);g+=det('📐 Maths (probability and risk)',mathHTML(MATH),true)+det('📰 News and market mood',newsHTML(NEWS),true)+det('💡 Rocket advice (with your approval)',propsHTML(DIARY),((DIARY&&DIARY.proposals&&DIARY.proposals.length)?true:false))+det('📒 Rocket Singh diary (checks itself every hour)',diaryHTML(DIARY),false)+det('📜 Lessons from the last ~9 years',histHTML(HIST),false)}catch(e){g='<p>Problem while reading: '+e.message+'</p>'}
+    var g;try{HT={h4:r[0],h1:r[1]};g=read(B.slice(),r[3]?r[3].tr:null,trendOf(B.map(function(c){return c.c})));MATH=mathCalc(B);g+=det('📐 Maths (probability and risk)',mathHTML(MATH),true)+det('📰 News and market mood',newsHTML(NEWS),true)+det('💡 Rocket advice (with your approval)',propsHTML(DIARY),((DIARY&&DIARY.proposals&&DIARY.proposals.length)?true:false))+det('📒 Rocket Singh diary (checks itself every hour)',diaryHTML(DIARY),false)+det('📜 Lessons from the last ~9 years',histHTML(HIST),false)}catch(e){g='<p>Problem while reading: '+esc(e.message)+'</p>'}
     sh.innerHTML='<button id="exx" aria-label="Close">✕</button><div class="rsh"><div class="rsav" id="rsav">'+RSAV+'</div><div><h3>Rocket Singh · '+esc(COIN)+'</h3><div class="exs" style="margin:2px 0 0">'+esc(tf)+' chart · '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+(r[3]===null?' · '+hv+' data not found':'')+'</div></div></div><div class="rskft" style="margin:10px 0 4px">⚠ Not financial advice · High risk. This is an estimate, not a guarantee.</div>'+g+CHATHTML;
     bindChat();
   });
@@ -7220,7 +7220,7 @@ SEC.forEach(function(s){html+='<div class="gt-t">'+s[0]+'</div><div class="gt-c"
   var k=rows.length;rows.push(r);
   var imp=r[0]==='@bkp';html+='<button class="gt-r'+(imp?' gt-imp':'')+'" type="button" data-k="'+k+'"><span class="gt-i">'+ico(r[1])+'</span><span class="gt-x2"><b>'+r[2]+(imp?'<span class="gt-bdg">IMPORTANT</span>':'')+'</b><small>'+r[3]+'</small></span>'+
    (r[4]==='sw'||r[4]==='sw2'||r[4]==='swls'?'<span class="gt-sw"></span>':r[4]==='val'?'<span class="gt-v"></span>':'<span class="gt-go">'+ico('chev')+'</span>')+'</button>'});html+='</div>'});
-html+='<div class="gt-f">Build gx110<br>'+(window.__bootLine?window.__bootLine():'')+'Trend is a research tool. Paper-test only, not financial advice.<br>No real money until the Lab shows proof.</div></div>';
+html+='<div class="gt-f">Build gx112<br>'+(window.__bootLine?window.__bootLine():'')+'Trend is a research tool. Paper-test only, not financial advice.<br>No real money until the Lab shows proof.</div></div>';
 P.innerHTML=html;document.body.appendChild(P);
 var DP2=null;window.addEventListener('beforeinstallprompt',function(e){DP2=e});window.addEventListener('appinstalled',function(){DP2=null;try{sync()}catch(x){}});
 function dfOld(){try{return localStorage.getItem('cofr-dflt')==='old'}catch(e){return false}}
@@ -7735,7 +7735,46 @@ function tcsRender(){var el=document.getElementById('tcs');if(!el)return;
  h+='<div style="margin:10px 4px;font:600 12px/1.5 var(--ui);color:#f0a93b">Paper only. NOT PROVEN. Real money only after 100+ closed paper trades that stay positive after costs. Leverage 3x at most.</div>';
  h+='<button type="button" class="btn" data-tcs="rf" style="margin:4px 4px 0">Refresh</button>';
  el.innerHTML=h}
-function tcsLoad(){TCS=TCS||null;tcsRender();fetch('trendcore.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){TCS=tcClean(j);tcsRender()}).catch(function(){TCS=false;tcsRender()})}
+function tcsLoad(){TCS=TCS||null;tcsRender();fetch('trendcore.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){TCS=tcClean(j);TCH.at=Date.now();tcsRender()}).catch(function(){TCS=false;tcsRender()})}
+var TCH={at:0,busy:0};
+window.__tcHm=(function(){
+ function find(sym){var S=TCS;if(!S||!S.pos)return null;for(var i=0;i<S.pos.length;i++){if(S.pos[i].sym===sym)return S.pos[i]}return null}
+ function rNow(p){var d=p.entry-p.stop0;return (tcNum(p.last)&&d>0)?(p.last-p.entry)/d:0}
+ function load(cb){
+  if(TCS!==null&&Date.now()-TCH.at<300000){try{cb()}catch(e){}return}
+  if(TCH.busy)return;TCH.busy=1;
+  fetch('trendcore.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){TCS=tcClean(j);TCH.at=Date.now();TCH.busy=0;try{cb()}catch(e){}}).catch(function(){TCH.busy=0;if(!TCS){TCS=false;TCH.at=Date.now()-240000}try{cb()}catch(e){}})
+ }
+ function tag(r){
+  var S=TCS;
+  if(S===null)return '<span class="rsg w">Loading Trend Core...</span>';
+  if(S===false)return '<span class="rsg w">Trend Core not available right now</span>';
+  var p=find(r.sym);
+  if(p)return '<span class="rsg u">Trend Core: BUY open &middot; '+hEsc(hR(rNow(p)))+'</span>';
+  var inU=S.uni.some(function(x){return x.sym===r.sym});
+  if(S.uni.length&&!inU)return '<span class="rsg w">Not in the Trend Core list (top 15 coins)</span>';
+  return '<span class="rsg n">Trend Core: no signal</span>';
+ }
+ function html(){
+  var S=TCS,h='';
+  if(S===null)return '<div class="hmc sgempty">Loading Trend Core signals\u2026</div>';
+  if(S===false)return '<div class="hmc sgnote"><b>Active signals &middot; Trend Core</b><br>Not available right now. It starts after the first daily run of the Cloud Lab.</div>';
+  var age=S.lastDay?(Date.now()-S.lastDay)/86400000:99;
+  h+='<div class="hmc sgnote"><b>Active signals &middot; Trend Core</b><br>Trend Core is the default strategy. Daily candles, top 15 coins, paper test only. Updated once a day (about 05:30 IST). Last candle: '+hEsc(tcDay(S.lastDay))+(age>3?'. <b style="color:#f85149">Data looks old, check the Cloud Lab.</b>':'.')+'</div>';
+  if(S.kill)h+='<div class="hmc" style="color:#f85149;font-weight:700">\u26d4 Kill switch: '+hEsc(S.kill)+'. Stop and look before adding any money.</div>';
+  if(S.btc){var ok=S.btc.ok;h+='<div class="hmc"><b style="color:'+(ok?'#3fb950':'#f85149')+'">'+(ok?'BUY allowed':'CASH \u00b7 no new trades')+'</b><br>Market filter: BTC '+(tcNum(S.btc.close)?hEsc(fmtP(S.btc.close)):'-')+' vs 100-day average '+(tcNum(S.btc.ma)?hEsc(fmtP(S.btc.ma)):'-')+'.</div>'}
+  var up=function(t){return tcNum(t)&&tcNum(S.lastDay)&&S.lastDay-t<=2*86400000};
+  var ps=S.pos.slice().sort(function(a,b){return (up(b.entryT)?1:0)-(up(a.entryT)?1:0)||(b.entryT||0)-(a.entryT||0)});
+  if(!ps.length)h+='<div class="hmc sgempty">No active Trend Core signal right now. That is normal: it waits for a clean daily breakout'+(S.btc&&!S.btc.ok?' and the market filter is on CASH':'')+'.</div>';
+  ps.forEach(function(p,i){
+   var u=rNow(p),nw=up(p.entryT),v=tcNum(p.votes)?p.votes:0;
+   h+='<div class="rkc u sgo sgu" data-s="'+hEsc(p.sym)+'" data-t="1d" role="button" tabindex="0"><div class="rkt"><span class="rkn">#'+(i+1)+'</span><b class="rks">'+hEsc(p.base||p.sym)+'</b><span class="rkdir">&#9650; BUY &middot; 1D</span><span class="rkq">'+(nw?'NEW':'OPEN')+'</span></div><div class="rka"><b>'+hEsc(hR(u))+'</b> now<span class="rksc">'+v+'/3 models</span></div><div class="rka" style="font-weight:500;opacity:.8">in '+hEsc(fmtP(p.entry))+' &middot; stop '+hEsc(fmtP(p.stop))+(tcNum(p.last)?' &middot; last '+hEsc(fmtP(p.last)):'')+' &middot; '+(tcNum(p.days)?p.days:0)+'d</div></div>'});
+  h+='<div class="hmc rkn2">Closed paper trades so far: <b>'+S.tr.length+'</b> of 100. <b>NOT PROVEN.</b> Real money only after 100+ closed paper trades that stay positive after costs. Leverage 3x at most. The old Trend signals come back when you switch the default strategy OFF in Tools.</div>';
+  return h;
+ }
+ return {load:load,tag:tag,html:html,find:find};
+})();
+
 (function(){var s=document.getElementById('scr'),t=document.getElementById('tcs');if(!s||!t)return;
  if(!window.__OLD){s.classList.add('tco');try{var hb=s.querySelector('.scrh b');if(hb)hb.textContent='Signals';var nb=document.querySelector('#bnav button[data-n=sig]');if(nb&&nb.lastChild&&nb.lastChild.nodeType===3)nb.lastChild.textContent='Signals'}catch(e){}}
  t.addEventListener('click',function(e){var b=e.target.closest('button[data-tcs]');if(b){TCS=null;tcsLoad()}});
@@ -8114,6 +8153,7 @@ function rsgTf(r){
 function rsgKey(r){return r.sym+'|'+rsgTf(r)}
 function rsgGet(r){var e=RSG.m[rsgKey(r)];return e&&Date.now()-e.at<240000?e:null}
 function rsgTag(r){
+  if(!window.__OLD&&window.__tcHm)return window.__tcHm.tag(r);
   var e=rsgGet(r),tf=tfBy(rsgTf(r))[0];
   if(!e)return '<span class="rsg w">'+(Date.now()<COOL?'Signal check paused (Binance slow-down)':'Checking signal on '+esc(tf)+'...')+'</span>';
   if(e.err)return '<span class="rsg w">Signal unknown (no data)</span>';
@@ -8144,6 +8184,7 @@ function rsgCheck(r){
 }
 function rsgPaint(r){var el=$h('hmrk');if(!el)return;var cs=el.querySelectorAll('.rkc'),e=rsgGet(r);for(var i=0;i<cs.length;i++){if(cs[i].dataset.s!==r.sym)continue;var g=cs[i].querySelector('.rksg');if(g)g.innerHTML=rsgTag(r);cs[i].classList.remove('sgo','sgu','sgd');if(e&&e.on)cs[i].classList.add('sgo',e.dir>0?'sgu':'sgd')}}
 function rsgRun(){
+  if(!window.__OLD)return;
   if(RSG.busy&&Date.now()-RSG.t>180000)RSG.busy=false;
   if(RSG.busy||RK.busy||RK.pause||Date.now()<COOL)return;
   var todo=rkList().filter(function(r){var e=RSG.m[rsgKey(r)];return !e||Date.now()-e.at>=150000}).slice(0,30);
@@ -8156,7 +8197,7 @@ function rsgRun(){
   })(0);
 }
 function rkCard(r,n){
-  var sgE=rsgGet(r),u=r.dir>0,h='<div class="rkc '+(u?'u':'d')+(n<=3?' t'+n:'')+(sgE&&sgE.on?' sgo '+(sgE.dir>0?'sgu':'sgd'):'')+'" data-s="'+r.sym+'" data-t="'+(r.best?r.best.iv:'1h')+'" role="button" tabindex="0">';
+  var sgE=rsgGet(r),u=r.dir>0,h='<div class="rkc '+(u?'u':'d')+(n<=3?' t'+n:'')+(window.__OLD?(sgE&&sgE.on?' sgo '+(sgE.dir>0?'sgu':'sgd'):''):(window.__tcHm&&window.__tcHm.find(r.sym)?' sgo sgu':''))+'" data-s="'+r.sym+'" data-t="'+(r.best?r.best.iv:'1h')+'" role="button" tabindex="0">';
   h+='<div class="rkt"><span class="rkn">#'+n+'</span><b class="rks">'+esc(base(r.sym))+'</b><span class="rkdir">'+(u?'&#9650; UP':'&#9660; DOWN')+'</span><span class="rkq '+r.qc+'">'+r.q+'</span></div>';
   h+='<div class="rka"><b>'+r.al+'</b> of '+RT.length+' timeframes aligned<span class="rksc">Score <b>'+r.score+'</b></span></div>';
   h+='<div class="rksg">'+rsgTag(r)+'</div>';
@@ -8194,11 +8235,13 @@ function setView(v){
   clearInterval(HM.sgt);HM.sgt=0;
   [].forEach.call(document.querySelectorAll('#hmtabs button'),function(b){b.classList.toggle('on',b.dataset.v===HM.view)});
   var bb=$h('hmb');if(bb)bb.scrollTop=0;
-  if(HM.view==='rk'){rkRun();rkRender()}else if(HM.view==='sg'){rkRun();sgRender();HM.sgt=setInterval(function(){try{if($h('hmp').hidden||HM.view!=='sg'){clearInterval(HM.sgt);HM.sgt=0;return}rsgRun();sgRender()}catch(e){}},3000)}else{coins();syncUi();draw();load()}
+  if(!window.__OLD&&window.__tcHm&&HM.view!=='dt')window.__tcHm.load(function(){try{if(HM.view==='sg')sgRender();else if(HM.view==='rk'){RK.rend=0;rkRender()}}catch(e){}});
+  if(HM.view==='rk'){rkRun();rkRender()}else if(HM.view==='sg'){rkRun();sgRender();HM.sgt=setInterval(function(){try{if($h('hmp').hidden||HM.view!=='sg'){clearInterval(HM.sgt);HM.sgt=0;return}rsgRun();if(!window.__OLD&&window.__tcHm)window.__tcHm.load(function(){});sgRender()}catch(e){}},3000)}else{coins();syncUi();draw();load()}
 }
 /* ---------- Signals tab: coins from the ranking that have an open signal right now ---------- */
 function sgRender(){
   var el=$h('hmsg');if(!el)return;
+  if(!window.__OLD&&window.__tcHm){el.innerHTML=window.__tcHm.html();return}
   var now=Date.now(),rows=[],chk=0;
   for(var k in RSG.m){var e=RSG.m[k];if(!e||now-e.at>900000)continue;chk++;if(e.on&&e.sym)rows.push(e)}
   rows.sort(function(a,b){return (b.score||0)-(a.score||0)||b.r-a.r});
@@ -8214,7 +8257,7 @@ window.hmOpen=function(){
   var p=$h('hmp');if(!p)return;
   try{if(typeof FL!=='undefined'&&FL.open)flShut()}catch(e){}
   p.hidden=false;if(!HM.built)build();HM.view='rk';HM.pv='rk';setView('rk');
-  clearInterval(HM.rt);HM.tk=0;HM.rt=setInterval(function(){if(document.hidden||$h('hmp').hidden)return;HM.tk++;if(HM.view==='dt'){if(HM.tk%4===0)load(true)}else{rkRun();RK.rend=0;rkRender()}},5000);
+  clearInterval(HM.rt);HM.tk=0;HM.rt=setInterval(function(){if(document.hidden||$h('hmp').hidden)return;HM.tk++;if(HM.view==='dt'){if(HM.tk%4===0)load(true)}else{if(!window.__OLD&&window.__tcHm)window.__tcHm.load(function(){});rkRun();RK.rend=0;rkRender()}},5000);
   var r=$h('hmrf');if(r)r.onclick=function(){if(HM.view==='dt')load();else{RK.d={};RK.at=0;RK.rend=0;rkRun();rkRender()}};
   var v=$h('hmvo');if(v)v.onclick=voiceToggle;
 };
