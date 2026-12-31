@@ -7220,7 +7220,7 @@ SEC.forEach(function(s){html+='<div class="gt-t">'+s[0]+'</div><div class="gt-c"
   var k=rows.length;rows.push(r);
   var imp=r[0]==='@bkp';html+='<button class="gt-r'+(imp?' gt-imp':'')+'" type="button" data-k="'+k+'"><span class="gt-i">'+ico(r[1])+'</span><span class="gt-x2"><b>'+r[2]+(imp?'<span class="gt-bdg">IMPORTANT</span>':'')+'</b><small>'+r[3]+'</small></span>'+
    (r[4]==='sw'||r[4]==='sw2'||r[4]==='swls'?'<span class="gt-sw"></span>':r[4]==='val'?'<span class="gt-v"></span>':'<span class="gt-go">'+ico('chev')+'</span>')+'</button>'});html+='</div>'});
-html+='<div class="gt-f">Build gx112<br>'+(window.__bootLine?window.__bootLine():'')+'Trend is a research tool. Paper-test only, not financial advice.<br>No real money until the Lab shows proof.</div></div>';
+html+='<div class="gt-f">Build gx113<br>'+(window.__bootLine?window.__bootLine():'')+'Trend is a research tool. Paper-test only, not financial advice.<br>No real money until the Lab shows proof.</div></div>';
 P.innerHTML=html;document.body.appendChild(P);
 var DP2=null;window.addEventListener('beforeinstallprompt',function(e){DP2=e});window.addEventListener('appinstalled',function(){DP2=null;try{sync()}catch(x){}});
 function dfOld(){try{return localStorage.getItem('cofr-dflt')==='old'}catch(e){return false}}
@@ -7535,7 +7535,7 @@ function openPls(){try{if(!PLO)buildPls();PLO.classList.add('show');var b=docume
 function jStreak(a){var d0=new Date();d0.setHours(0,0,0,0);var td=a.filter(function(t){return t.t>=d0.getTime()}),k=0;for(var i=td.length-1;i>=0;i--){if(jRoe(td[i])<=0)k++;else break}
  if(k>=3)return '<div class="rk-m bad"><b>'+k+' losses in a row today. Stop trading for today.</b> Losing streaks are when most big mistakes happen (revenge trades, more leverage). Come back tomorrow.</div>';
  if(k===2)return '<div class="rk-m warn">2 losses in a row today. One more and it is time to stop for the day.</div>';return ''}
-var BKEYS=['cofr-lab','cofr-labx','cofr-raw','cofr-jrn','cofr-t3','cofr-prime','cofr-pp','cofr-ppk','cofr-att','cofr-rc','cofr-coins','cofr-rk','cofr-jl','cofr-rd','cofr-tw','cofr-vp','cofr-mtf','cofr-smc','cofr-dflt'],BK=null,bkArm=0;
+var BKEYS=['cofr-lab','cofr-labx','cofr-raw','cofr-jrn','cofr-t3','cofr-prime','cofr-pp','cofr-ppk','cofr-att','cofr-rc','cofr-coins','cofr-rk','cofr-jl','cofr-rd','cofr-tw','cofr-vp','cofr-mtf','cofr-smc','cofr-dflt','cofr-early'],BK=null,bkArm=0;
 function buildBkp(){var st=document.createElement('style');st.id='gxbkp-css';st.textContent=
  '#gxbkp{display:none;position:fixed;left:0;right:0;top:0;bottom:64px;z-index:61;flex-direction:column;background:var(--bg,#000);color:var(--fg,#e9edf5);font-family:var(--ui)}#gxbkp.show{display:flex}'+
  '#gxbkp .rk-h{display:flex;align-items:flex-end;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 18px) 18px 8px}#gxbkp .rk-h h2{margin:0;font:800 24px/1.1 var(--ui)}#gxbkp .rk-h small{display:block;margin-top:5px;font:500 12.5px var(--ui);color:var(--dim)}'+
@@ -7890,10 +7890,11 @@ function $h(id){return document.getElementById(id)}
 /* ---------- screen ---------- */
 function build(){
   var b=$h('hmb');if(!b)return;
-  b.innerHTML='<div class="hmtabs" id="hmtabs"><button data-v="rk" class="on">Ranking</button><button data-v="dt">Chart</button><button data-v="sg">Signals</button></div><div id="hmrk"></div><div id="hmsg" hidden></div><div id="hmdt" hidden><div class="hmrow"><select id="hmcoin" aria-label="Coin"></select><span class="k" style="color:#7d8896">Huge &ge;</span><input id="hmth" type="number" inputmode="decimal" step="any" min="0.1" max="500" aria-label="Huge move percent"><span style="color:#7d8896">%</span><button class="btn" id="hmthr">Default</button></div>'
+  b.innerHTML='<div class="hmtabs" id="hmtabs"><button data-v="rk" class="on">Ranking</button><button data-v="dt">Chart</button><button data-v="sg">Signals</button><button data-v="er">Early</button></div><div id="hmrk"></div><div id="hmsg" hidden></div><div id="hmer" hidden></div><div id="hmdt" hidden><div class="hmrow"><select id="hmcoin" aria-label="Coin"></select><span class="k" style="color:#7d8896">Huge &ge;</span><input id="hmth" type="number" inputmode="decimal" step="any" min="0.1" max="500" aria-label="Huge move percent"><span style="color:#7d8896">%</span><button class="btn" id="hmthr">Default</button></div>'
    +'<div class="hmtf" id="hmtf"></div>'
    +'<div id="hmcvw"><canvas id="hmcv"></canvas></div>'
    +'<div class="hmc" id="hmsum"></div>'
+   +'<div class="hmc" id="hmodds"></div>'
    +'<div id="hmcards"></div>'
    +'<div class="hmc"><h4>Voice alert timeframes</h4><div style="color:#7d8896;font-size:11.5px;margin-bottom:6px">Tap "Voice: Off" at the top to start. It checks the top 30 coins when a candle closes on the timeframes that are lit here.</div><div class="hmtf" id="hmal" style="flex-wrap:wrap;overflow:visible"></div></div>'
    +'<div class="hmc" id="hmfeed"></div>'
@@ -7918,6 +7919,8 @@ function build(){
     var c=e.target.closest('.rkc');if(!c)return;var sy=c.dataset.s,t=c.dataset.t;
     try{if(window.__chartOpen&&window.__chartOpen(sy,t))return}catch(x){}
     if(/^[A-Z0-9]{4,20}$/.test(sy)&&TFS.some(function(x){return x[1]===t})){HM.sym=sy;HM.tf=t;HM.bars=[];save();setView('dt')}};
+  $h('hmer').onkeydown=function(e){if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('rkc')){e.preventDefault();e.target.click()}};
+  $h('hmer').onclick=function(e){var c=e.target.closest('.rkc');if(!c)return;var s=c.dataset.s,t=c.dataset.t;if(/^[A-Z0-9]{4,20}$/.test(s)&&TFS.some(function(x){return x[1]===t})){HM.sym=s;HM.tf=t;HM.bars=[];save();setView('dt')}};
   HM.built=true;
 }
 function coins(){
@@ -7983,6 +7986,7 @@ function draw(){
    +(prev?'Last closed candle: <b class="'+(pp>=0?'hmu':'hmd')+'">'+pc2(pp)+'</b>'+tag(pp)+'<br>':'')
    +'<span style="color:#7d8896">Huge means a move of '+T+'% or more inside one '+tf[0]+' candle. The number above or below each candle is that candle\'s move from open to close.</span>';
   if(sm)sm.innerHTML=h;
+  try{oddsRender()}catch(e){}
   /* huge candles with plans */
   var out='',cnt=0;
   for(var j=B.length-1;j>=0&&cnt<3;j--){
@@ -8229,14 +8233,14 @@ function rkRender(){
   setTimeout(rsgRun,50);
 }
 function setView(v){
-  var nv=v==='dt'?'dt':v==='sg'?'sg':'rk';if(HM.view&&HM.view!==nv&&!HM.nb)HM.pv=HM.view;HM.nb=0;
+  var nv=v==='dt'?'dt':v==='sg'?'sg':v==='er'?'er':'rk';if(HM.view&&HM.view!==nv&&!HM.nb)HM.pv=HM.view;HM.nb=0;
   HM.view=nv;
-  var rk=$h('hmrk'),dt=$h('hmdt'),sgp=$h('hmsg');if(rk)rk.hidden=HM.view!=='rk';if(dt)dt.hidden=HM.view!=='dt';if(sgp)sgp.hidden=HM.view!=='sg';
+  var rk=$h('hmrk'),dt=$h('hmdt'),sgp=$h('hmsg'),erp=$h('hmer');if(rk)rk.hidden=HM.view!=='rk';if(dt)dt.hidden=HM.view!=='dt';if(sgp)sgp.hidden=HM.view!=='sg';if(erp)erp.hidden=HM.view!=='er';
   clearInterval(HM.sgt);HM.sgt=0;
   [].forEach.call(document.querySelectorAll('#hmtabs button'),function(b){b.classList.toggle('on',b.dataset.v===HM.view)});
   var bb=$h('hmb');if(bb)bb.scrollTop=0;
   if(!window.__OLD&&window.__tcHm&&HM.view!=='dt')window.__tcHm.load(function(){try{if(HM.view==='sg')sgRender();else if(HM.view==='rk'){RK.rend=0;rkRender()}}catch(e){}});
-  if(HM.view==='rk'){rkRun();rkRender()}else if(HM.view==='sg'){rkRun();sgRender();HM.sgt=setInterval(function(){try{if($h('hmp').hidden||HM.view!=='sg'){clearInterval(HM.sgt);HM.sgt=0;return}rsgRun();if(!window.__OLD&&window.__tcHm)window.__tcHm.load(function(){});sgRender()}catch(e){}},3000)}else{coins();syncUi();draw();load()}
+  if(HM.view==='rk'){rkRun();rkRender()}else if(HM.view==='sg'){rkRun();sgRender();HM.sgt=setInterval(function(){try{if($h('hmp').hidden||HM.view!=='sg'){clearInterval(HM.sgt);HM.sgt=0;return}rsgRun();if(!window.__OLD&&window.__tcHm)window.__tcHm.load(function(){});sgRender()}catch(e){}},3000)}else if(HM.view==='er'){erRun();erRender();HM.sgt=setInterval(function(){try{if($h('hmp').hidden||HM.view!=='er'){clearInterval(HM.sgt);HM.sgt=0;return}erRun();erRender()}catch(e){}},4000)}else{coins();syncUi();draw();load()}
 }
 /* ---------- Signals tab: coins from the ranking that have an open signal right now ---------- */
 function sgRender(){
@@ -8252,13 +8256,136 @@ function sgRender(){
     h+='<div class="rkc '+(u?'u':'d')+' sgo '+(u?'sgu':'sgd')+'" data-s="'+e.sym+'" data-t="'+e.iv+'" role="button" tabindex="0"><div class="rkt"><span class="rkn">#'+(ri+1)+'</span><b class="rks">'+esc(base(e.sym))+'</b><span class="rkdir">'+(u?'&#9650; BUY':'&#9660; SELL')+' &middot; '+esc(e.iv.toUpperCase())+'</span><span class="rkq '+esc(e.qc||'')+'">'+esc(e.q||'')+'</span></div><div class="rka"><b>'+(e.r>=0?'+':'')+e.r.toFixed(2)+'R</b> now'+(e.hit>0?' &middot; TP'+e.hit+' &#10003;':'')+'<span class="rksc">Score <b>'+(e.score||0)+'</b></span></div></div>'});
   el.innerHTML=h;
 }
+
+/* ---------- gx113: Odds (past record) and Early moves. Information only, NOT PROVEN. ---------- */
+function toBarsV(k){var o=[];if(!Array.isArray(k))return o;for(var i=0;i<k.length;i++){var x=k[i];if(!Array.isArray(x))continue;var b={t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5],ct:+x[6]};if(b.o>0&&b.c>0&&b.h>0&&b.l>0&&b.v>=0)o.push(b)}return o}
+/* after every huge candle in the history: did the price, N candles later, end further in the same direction (go) or back (back)? */
+function oddsCalc(B,T,N){
+  var r={up:{n:0,go:0,back:0,flat:0,med:0},dn:{n:0,go:0,back:0,flat:0,med:0}},ru=[],rd=[];
+  if(!Array.isArray(B)||!(T>0)||!(N>=1))return r;
+  for(var i=0;i+N<B.length;i++){
+    var p=(B[i].c/B[i].o-1)*100;if(!(Math.abs(p)>=T))continue;
+    var up=p>0,x=up?r.up:r.dn,m=(B[i+N].c/B[i].c-1)*100*(up?1:-1);
+    x.n++;if(m>0)x.go++;else if(m<0)x.back++;else x.flat++;(up?ru:rd).push(m);
+  }
+  [[r.up,ru],[r.dn,rd]].forEach(function(q){var a=q[1].sort(function(a,b){return a-b}),n=a.length;q[0].med=n?(n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2):0});
+  return r;
+}
+window.hmOdds=oddsCalc;
+var OD={c:{},busy:{}};
+function oddPct(x){var g=Math.round(x.go/x.n*100);return [g,x.flat?Math.round(x.back/x.n*100):100-g]}
+function oddRow(name,x,hot){
+  if(!x.n)return '<div class="odr"><b>'+name+'</b><span>no case in this history</span></div>';
+  var pp=oddPct(x),go=pp[0],bk=pp[1],lo=x.n<10;
+  return '<div class="odr'+(hot?' hot':'')+(lo?' lo':'')+'"><b>'+name+'</b><span>'+x.n+' cases &middot; went further <b>'+go+'%</b> &middot; went back <b>'+bk+'%</b></span></div>'
+   +'<div class="odm">Typical move after: '+(x.med>=0?'went further '+x.med.toFixed(1)+'%':'went back '+Math.abs(x.med).toFixed(1)+'%')+(lo?'. <b>Too few cases to trust.</b>':'')+'</div>';
+}
+function oddsRender(){
+  var el=$h('hmodds');if(!el)return;
+  var sym=HM.sym,iv=HM.tf,key=sym+'|'+iv,e=OD.c[key],T=th(iv),tf=tfBy(iv);
+  if(!e||Date.now()-e.at>600000){
+    if(!OD.busy[key]){
+      OD.busy[key]=1;
+      fetchKlines(sym,iv,1000).then(function(k){
+        var b=toBarsV(k||[]);if(b.length&&b[b.length-1].ct>=Date.now())b.pop();
+        OD.c[key]={at:Date.now(),bars:b};delete OD.busy[key];if(HM.sym===sym&&HM.tf===iv)oddsRender();
+      }).catch(function(){delete OD.busy[key];OD.c[key]={at:Date.now()-540000,bars:[],err:1};if(HM.sym===sym&&HM.tf===iv)oddsRender()});
+    }
+    if(!e){el.innerHTML='<h4>Past record</h4><span style="color:#7d8896">Loading the past candles\u2026</span>';return}
+  }
+  if(e.err||!e.bars.length){el.innerHTML='<h4>Past record</h4><span style="color:#7d8896">Could not load the past candles. It will try again.</span>';return}
+  var B=e.bars,days=(B[B.length-1].ct-B[0].t)/864e5,o=oddsCalc(B,T,3),nowB=HM.bars&&HM.bars.length?HM.bars[HM.bars.length-1]:null,np=nowB?(nowB.c/nowB.o-1)*100:0,hot=Math.abs(np)>=T?(np>0?1:-1):0;
+  var h='<h4>Past record &middot; '+esc(base(sym))+' &middot; '+esc(tf[0])+'</h4>';
+  if(hot){var x=hot>0?o.up:o.dn;
+    h+='Right now: a huge '+(hot>0?'UP':'DOWN')+' candle ('+pc(np)+'). '+(x.n?'In the past record, after a huge '+(hot>0?'UP':'DOWN')+' candle the price went further '+oddPct(x)[0]+'% of the time and went back '+oddPct(x)[1]+'% ('+x.n+' cases).'+(x.n<10?' <b>Too few cases to trust.</b>':''):'There is no earlier case like it in this history.')+'<br>'}
+  else h+='No huge candle right now.<br>';
+  h+='<div class="odb">'+oddRow('After a huge UP candle',o.up,hot>0)+oddRow('After a huge DOWN candle',o.dn,hot<0)+'</div>';
+  h+='<span style="color:#7d8896;font-size:11.5px">Counted over the last '+B.length+' '+esc(tf[0])+' candles (about '+(days>=2?Math.round(days)+' days':days.toFixed(1)+' days')+'). Huge means '+T+'% or more in one candle. "Went further" means 3 candles later the price was beyond the huge candle\'s close, in the same direction. This is a past record, NOT a prediction: many cases come from the same hours and overlap. The app\'s earlier tests of big-move trades found no edge.</span>';
+  el.innerHTML=h;
+}
+
+/* Early: a move that has just started (not huge yet). First-guess rules, not tested yet: the last closed candle moved 35% to 100% of the Huge level, broke the 20-candle high or low, and had 2.5x normal volume. */
+function earlyCheck(B,T){
+  var n=Array.isArray(B)?B.length:0;if(n<22||!(T>0))return null;
+  var L=B[n-1],hi=-Infinity,lo=Infinity,sv=0;
+  for(var i=n-21;i<n-1;i++){if(B[i].h>hi)hi=B[i].h;if(B[i].l<lo)lo=B[i].l;sv+=B[i].v}
+  var av=sv/20;if(!(av>0))return null;
+  var pct=(L.c/L.o-1)*100,a=Math.abs(pct),vm=L.v/av;
+  if(!(a>=0.35*T)||a>=T||vm<2.5)return null;
+  if(pct>0&&L.c>hi)return {dir:1,pct:pct,vm:vm};
+  if(pct<0&&L.c<lo)return {dir:-1,pct:pct,vm:vm};
+  return null;
+}
+window.hmEarly=earlyCheck;
+var ER={d:{},busy:false,bt:0,at:0,done:0,total:0,pause:0,miss:0,tfs:['15m','1h','4h'],log:[],sb:0,st:0};
+try{var elog=JSON.parse(localStorage.getItem('cofr-early')||'null');if(elog&&Array.isArray(elog.l)){elog.l.slice(-300).forEach(function(e){
+  if(e&&typeof e.s==='string'&&/^[A-Z0-9]{4,20}$/.test(e.s)&&ER.tfs.indexOf(e.i)>=0&&(e.d===1||e.d===-1)&&e.p>0&&e.t>0){var o={s:e.s,i:e.i,d:e.d,p:+e.p,t:+e.t};if(typeof e.r==='number'&&isFinite(e.r))o.r=e.r;else if(e.x===1)o.x=1;ER.log.push(o)}})}}catch(e){}
+function logSave(){try{ER.log=ER.log.slice(-300);localStorage.setItem('cofr-early',JSON.stringify({l:ER.log}))}catch(e){}}
+function logAdd(s,i,d,p,t){for(var k=0;k<ER.log.length;k++){var e=ER.log[k];if(e.s===s&&e.i===i&&e.t===t)return false}ER.log.push({s:s,i:i,d:d,p:p,t:t});return true}
+/* score an early alert 6 candles later: did the price end further in the alert direction (before fees)? */
+function earlyScore(p,d,closeLater){return (closeLater/p-1)*100*d}
+window.hmEarlyScore=earlyScore;
+function erScoreRun(){
+  var now=Date.now(),due=ER.log.filter(function(e){return e.r===undefined&&!e.x&&now>e.t+6*tfBy(e.i)[2]+90000}).slice(0,5);
+  if(!due.length||rkCool()||ER.sb)return;ER.sb=1;var chg=false;
+  (function next(j){
+    if(j>=due.length){ER.sb=0;if(chg){logSave();erRender()}return}
+    var e=due[j];
+    api('/api/v3/klines?symbol='+e.s+'&interval='+e.i+'&startTime='+(e.t+1)+'&limit=6',12000).then(function(k){
+      var B=toBarsV(k||[]);
+      if(B.length>=6&&B[5].ct<Date.now()){e.r=Math.round(earlyScore(e.p,e.d,B[5].c)*100)/100;chg=true}
+      else if(now>e.t+30*tfBy(e.i)[2]){e.x=1;chg=true}
+    }).catch(function(){}).then(function(){setTimeout(function(){next(j+1)},500)});
+  })(0);
+}
+function erRun(){
+  if(ER.busy&&Date.now()-ER.bt>120000)ER.busy=false;
+  if(rkCool()){ER.pause=1;return}
+  if(ER.busy)return;
+  ER.pause=0;var syms=rkCoins(),now=Date.now(),jobs=[];
+  if(!syms.length){ER.miss=1;return}ER.miss=0;
+  Object.keys(ER.d).forEach(function(s){if(syms.indexOf(s)<0)delete ER.d[s]});
+  ER.tfs.forEach(function(iv){syms.forEach(function(s){var c=ER.d[s]&&ER.d[s][iv];if(!c||now-c.at>240000)jobs.push([s,iv])})});
+  if(!jobs.length){if(now-ER.st>60000){ER.st=now;erScoreRun()}return}
+  ER.busy=true;ER.bt=now;ER.total=jobs.length;ER.done=0;var chg=false;
+  function one(){
+    if(rkCool()){jobs.length=0;ER.pause=1}
+    var j=jobs.shift();if(!j)return Promise.resolve();
+    return api('/api/v3/klines?symbol='+j[0]+'&interval='+j[1]+'&limit=30',12000).then(function(k){
+      var B=toBarsV(k||[]);if(B.length&&B[B.length-1].ct>=Date.now())B.pop();
+      var L=B[B.length-1],h=earlyCheck(B,th(j[1]));
+      (ER.d[j[0]]=ER.d[j[0]]||{})[j[1]]={at:Date.now(),hit:h,ct:L?L.ct:0,c:L?L.c:0};
+      if(h&&L&&logAdd(j[0],j[1],h.dir,L.c,L.ct))chg=true;
+    }).catch(function(){(ER.d[j[0]]=ER.d[j[0]]||{})[j[1]]={at:Date.now()-180000,hit:null,ct:0,c:0}}).then(function(){ER.done++;return one()});
+  }
+  Promise.all([one(),one(),one(),one()]).then(function(){ER.busy=false;ER.at=Date.now();if(chg)logSave();erScoreRun();erRender()}).catch(function(){ER.busy=false});
+}
+function erRender(){
+  var el=$h('hmer');if(!el||HM.view!=='er')return;
+  var now=Date.now(),rows=[];
+  Object.keys(ER.d).forEach(function(s){ER.tfs.forEach(function(iv){var c=ER.d[s]&&ER.d[s][iv];if(c&&c.hit&&now-c.at<900000&&now-c.ct<3*tfBy(iv)[2])rows.push({s:s,iv:iv,h:c.hit,T:th(iv)})})});
+  rows.sort(function(a,b){return b.h.vm*Math.abs(b.h.pct)/b.T-a.h.vm*Math.abs(a.h.pct)/a.T});
+  var sc=ER.log.filter(function(e){return typeof e.r==='number'}),pend=ER.log.filter(function(e){return e.r===undefined&&!e.x}).length,hit=sc.filter(function(e){return e.r>0}).length,avg=sc.length?sc.reduce(function(a,e){return a+e.r},0)/sc.length:0;
+  var h='<div class="hmc sgnote"><b>Early moves</b><br>Coins (top 30, on 15m, 1h and 4h) whose last closed candle has just started a move: it moved 35% to 100% of the Huge level, broke the highest or lowest price of the last 20 candles, and traded 2.5x its normal volume. These rules are a first guess and are <b>not tested yet</b>. Many early moves fade. Use a small size and a stop-loss, or just watch.</div>';
+  h+='<div class="hmc"><b>Early test (paper, before fees)</b><br>'+(sc.length?sc.length+' alerts scored 6 candles later: <b>'+Math.round(hit/sc.length*100)+'%</b> ended further in the alert direction, average <b>'+(avg>=0?'+':'-')+Math.abs(avg).toFixed(2)+'%</b>.':'No alert has been scored yet.')+' '+pend+' waiting for their 6 candles. Needs 100+ scored alerts before it means anything. It only records while this screen is open.</div>';
+  var pg=ER.busy&&ER.total?Math.min(100,Math.round(ER.done/ER.total*100)):100,ago=ER.at?Math.round((now-ER.at)/1000):0;
+  h+='<div class="rkst'+(ER.pause?' w':'')+'">'+(ER.miss?'Waiting for the coin list...':ER.pause&&!ER.busy?'Paused: Binance asked the app to slow down. It will continue by itself.':ER.busy?'Scanning '+pg+'%':'Updated '+(ER.at?ago+'s ago':'just now'))+'<span class="rkpb"><i style="width:'+pg+'%"></i></span></div>';
+  if(!rows.length)h+='<div class="hmc sgempty">'+(ER.busy&&!ER.at?'Scanning the top coins\u2026 this takes about a minute.':'No early move right now. That is normal.')+'</div>';
+  rows.forEach(function(r,i){
+    var u=r.h.dir>0;
+    h+='<div class="rkc '+(u?'u':'d')+'" data-s="'+r.s+'" data-t="'+r.iv+'" role="button" tabindex="0"><div class="rkt"><span class="rkn">#'+(i+1)+'</span><b class="rks">'+esc(base(r.s))+'</b><span class="rkdir">'+(u?'&#9650; UP':'&#9660; DOWN')+' &middot; '+esc(tfBy(r.iv)[0])+'</span><span class="rkq q2">EARLY</span></div>'
+     +'<div class="rka"><b>'+pc(r.h.pct)+'</b> in the last candle<span class="rksc">Volume <b>'+r.h.vm.toFixed(1)+'x</b></span></div>'
+     +'<div class="rka" style="font-weight:500;opacity:.8">Huge starts at '+r.T+'%. It broke the '+(u?'highest':'lowest')+' price of the last 20 candles. Tap to open the chart and the past record.</div></div>'});
+  el.innerHTML=h;
+}
+window.__er={ER:ER,run:erRun,render:erRender,scoreRun:erScoreRun};
 /* ---------- open / close ---------- */
 window.hmOpen=function(){
   var p=$h('hmp');if(!p)return;
   try{if(typeof FL!=='undefined'&&FL.open)flShut()}catch(e){}
   p.hidden=false;if(!HM.built)build();HM.view='rk';HM.pv='rk';setView('rk');
-  clearInterval(HM.rt);HM.tk=0;HM.rt=setInterval(function(){if(document.hidden||$h('hmp').hidden)return;HM.tk++;if(HM.view==='dt'){if(HM.tk%4===0)load(true)}else{if(!window.__OLD&&window.__tcHm)window.__tcHm.load(function(){});rkRun();RK.rend=0;rkRender()}},5000);
-  var r=$h('hmrf');if(r)r.onclick=function(){if(HM.view==='dt')load();else{RK.d={};RK.at=0;RK.rend=0;rkRun();rkRender()}};
+  clearInterval(HM.rt);HM.tk=0;HM.rt=setInterval(function(){if(document.hidden||$h('hmp').hidden)return;HM.tk++;if(HM.view==='dt'){if(HM.tk%4===0)load(true)}else if(HM.view==='er'){}else{if(!window.__OLD&&window.__tcHm)window.__tcHm.load(function(){});rkRun();RK.rend=0;rkRender()}},5000);
+  var r=$h('hmrf');if(r)r.onclick=function(){if(HM.view==='dt'){load();delete OD.c[HM.sym+'|'+HM.tf];oddsRender()}else if(HM.view==='er'){ER.d={};ER.at=0;erRun();erRender()}else{RK.d={};RK.at=0;RK.rend=0;rkRun();rkRender()}};
   var v=$h('hmvo');if(v)v.onclick=voiceToggle;
 };
 window.__hmBack=function(){var p=$h('hmp');if(!p||p.hidden||HM.view==='rk')return false;var t=HM.pv&&HM.pv!==HM.view?HM.pv:'rk';HM.pv='rk';HM.nb=1;setView(t);return true};
@@ -9148,6 +9275,11 @@ header.bar.top .btn:not(.on){background:rgba(255,255,255,.06)!important;border:1
 #hmp .scrh>*{min-width:0}
 .hmtabs{max-width:100%}
 .hmtabs button{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hmb .odr{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 8px;margin:6px 0 0;border-radius:10px;background:rgba(255,255,255,.04)}
+#hmb .odr.hot{outline:1px solid #e0b64a;background:rgba(224,182,74,.1)}
+#hmb .odr.lo{opacity:.7}
+#hmb .odm{color:#7d8896;font-size:11.5px;padding:2px 8px 0}
+#hmb .odb{margin:6px 0 8px}
 .rkf{flex-wrap:wrap}
 .rkf button{min-width:0;flex:1 1 30%;padding:0 6px;white-space:nowrap}
 .rkc{max-width:100%;overflow:hidden}
