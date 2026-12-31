@@ -7217,7 +7217,7 @@ SEC.forEach(function(s){html+='<div class="gt-t">'+s[0]+'</div><div class="gt-c"
   var k=rows.length;rows.push(r);
   var imp=r[0]==='@bkp';html+='<button class="gt-r'+(imp?' gt-imp':'')+'" type="button" data-k="'+k+'"><span class="gt-i">'+ico(r[1])+'</span><span class="gt-x2"><b>'+r[2]+(imp?'<span class="gt-bdg">IMPORTANT</span>':'')+'</b><small>'+r[3]+'</small></span>'+
    (r[4]==='sw'||r[4]==='sw2'||r[4]==='swls'?'<span class="gt-sw"></span>':r[4]==='val'?'<span class="gt-v"></span>':'<span class="gt-go">'+ico('chev')+'</span>')+'</button>'});html+='</div>'});
-html+='<div class="gt-f">Build gx105<br>'+(window.__bootLine?window.__bootLine():'')+'Trend is a research tool. Paper-test only, not financial advice.<br>No real money until the Lab shows proof.</div></div>';
+html+='<div class="gt-f">Build gx106<br>'+(window.__bootLine?window.__bootLine():'')+'Trend is a research tool. Paper-test only, not financial advice.<br>No real money until the Lab shows proof.</div></div>';
 P.innerHTML=html;document.body.appendChild(P);
 var DP2=null;window.addEventListener('beforeinstallprompt',function(e){DP2=e});window.addEventListener('appinstalled',function(){DP2=null;try{sync()}catch(x){}});
 function attOff(){try{return JSON.parse(localStorage.getItem('cofr-att-off'))===true}catch(e){return false}}
@@ -7675,9 +7675,42 @@ function hmkLoad(){
   HMKB=true;FUTP=null;
   loadFut().then(function(){HMKERR='';HMKB=false;homeRender()}).catch(function(e){HMKB=false;HMKERR=e&&e.message==='no TradFi contracts'?'Binance did not return any Forex or Stock contracts for your network or region.':'Could not load from Binance Futures. Check internet or VPN. It retries by itself.';homeRender()});
 }
+
+/* ===== Trend Core (default strategy, paper only) ===== */
+var HMTC=null;
+function tcNum(v){return typeof v==='number'&&isFinite(v)}
+function tcDay(ms){try{return new Date(ms).toISOString().slice(0,10)}catch(e){return '-'}}
+function tcClean(j){if(!j||typeof j!=='object'||!Array.isArray(j.tr)||!Array.isArray(j.pos))return false;
+  return {lastDay:tcNum(j.lastDay)?j.lastDay:0,cumR:tcNum(j.cumR)?j.cumR:0,peakR:tcNum(j.peakR)?j.peakR:0,realized:tcNum(j.realized)?j.realized:0,
+   kill:(j.kill&&typeof j.kill==='object')?String(j.kill.why||'Kill switch'):'',
+   btc:(j.btc&&typeof j.btc==='object')?{ok:!!j.btc.ok,close:j.btc.close,ma:j.btc.ma}:null,
+   tr:j.tr.filter(function(t){return t&&typeof t==='object'&&tcNum(t.r)}),
+   pos:j.pos.filter(function(p){return p&&typeof p==='object'&&tcNum(p.entry)&&tcNum(p.stop)&&tcNum(p.stop0)}),
+   uni:Array.isArray(j.uni)?j.uni.filter(function(u){return u&&typeof u.sym==='string'}):[]}}
+function tcCard(){
+  var T='\u2605 Default strategy \u00b7 Trend Core';
+  if(HMTC===null)return hCard(T,'<div class="hm-sk"></div>');
+  if(HMTC===false)return hCard(T,'<div class="hm-s">Not available right now. It starts after the first daily run of the Cloud Lab.</div>');
+  var S=HMTC,n=S.tr.length,w=0,gw=0,gl=0;S.tr.forEach(function(t){if(t.r>0){w++;gw+=t.r}else gl-=t.r});
+  var net=0;S.tr.forEach(function(t){net+=t.r});var b='';
+  var age=S.lastDay?(Date.now()-S.lastDay)/86400000:99;
+  if(S.kill)b+='<div class="hm-v hm-dn">\u26d4 Kill switch: '+hEsc(S.kill)+'. Stop and look before adding any money.</div>';
+  if(S.btc){var okb=S.btc.ok;b+='<div class="hm-g" style="grid-template-columns:1fr">'+hStat(okb?'BUY allowed':'CASH \u00b7 no new trades','Market filter: BTC '+(tcNum(S.btc.close)?hEsc(fmtP(S.btc.close)):'-')+' vs 100-day average '+(tcNum(S.btc.ma)?hEsc(fmtP(S.btc.ma)):'-'),okb?'hm-up':'hm-dn')+'</div>'}
+  b+='<div class="hm-big" style="margin-top:12px">'+n+' <small>of 100 closed trades</small></div>'+hBar(n/100);
+  b+='<div class="hm-g">'+hStat(n?Math.round(100*w/n)+'%':'-','Win rate')+hStat(hR(net),'Net after fees',hCol(net))+hStat(S.pos.length,'Open now')+'</div>';
+  if(S.pos.length){b+='<div class="hm-ml" style="grid-template-columns:1fr;margin-top:10px">'+S.pos.map(function(p){var d=p.entry-p.stop0,u=(tcNum(p.last)&&d>0)?(p.last-p.entry)/d:0;
+    return '<div style="box-sizing:border-box;min-width:0;padding:10px 11px;border-radius:13px;border:1px solid var(--hair,var(--line));display:flex;justify-content:space-between;gap:8px;align-items:center"><span style="min-width:0;overflow-wrap:anywhere;font:800 14px ui-monospace,monospace">'+hEsc(p.base||p.sym)+'<small style="display:block;font:500 11px var(--ui);color:var(--dim)">in '+hEsc(fmtP(p.entry))+' \u00b7 stop '+hEsc(fmtP(p.stop))+' \u00b7 '+(tcNum(p.days)?p.days:0)+'d</small></span><b style="flex:none;overflow:visible;text-overflow:clip" class="'+hCol(u)+'">'+hR(u)+'</b></div>'}).join('')+'</div>'}
+  else b+='<div class="hm-s">No open paper trades.</div>';
+  b+='<div class="hm-v">'+hEsc(n<30?'Too few trades to say anything yet.':n<100?'Still early. Keep testing.':(net>0&&(gl>0?gw/gl:9)>=1.1?'Profit after fees so far. Keep paper-testing before any real money.':'Not profitable enough after fees. Do not use real money.'))+'</div>';
+  if(S.uni.length)b+='<div class="hm-s">Coins watched ('+S.uni.length+'): '+S.uni.map(function(u){return hEsc(String(u.sym).replace(/USDT$/,''))}).join(' \u00b7 ')+'</div>';
+  b+='<div class="hm-s">Daily candles only. Updated once a day (about 05:30 IST). Last candle: '+tcDay(S.lastDay)+(age>3?' <b class="hm-dn">\u2014 data looks old, check the Cloud Lab</b>':'')+'.</div>';
+  b+='<div class="hm-s" style="color:#f0a93b">Paper only. NOT PROVEN. Real money only after 100+ closed paper trades that stay positive after costs. Leverage 3x at most. Full report: trendcore.md in the repo.</div>';
+  return hCard(T,b);
+}
+function homeTC(){fetch('trendcore.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){HMTC=tcClean(j);homeRender()}).catch(function(){HMTC=false;homeRender()})}
 function homeRender(){if(!HM)return;var T=[];try{T=(window.__lab.LAB.tr||[]).filter(function(t){return t&&typeof t==='object'&&(t.st!=='closed'||(typeof t.R==='number'&&isFinite(t.R)))})}catch(e){}
   var d0=new Date();d0.setHours(0,0,0,0);var td=T.filter(function(t){return t.st==='closed'&&t.t1>=d0.getTime()&&isFinite(t.R)}),tn=0;td.forEach(function(t){tn+=t.R});
-  var st=hStats(T),h=hMarkets();
+  var st=hStats(T),h=tcCard()+hMarkets();
   h+='<div class="hm-a"><button type="button" data-a="risk">Risk calculator</button><button type="button" data-a="chart">Open chart</button><button type="button" data-a="sig">Signals</button></div>';
   h+='<div class="hm-sec">Your paper test</div>';
   var gc=document.getElementById('gxc'),lim=gc?gc.textContent:'-';
@@ -7728,7 +7761,7 @@ function buildHome(){var st=document.createElement('style');st.id='gxhome-css';s
   if(a==='risk'){try{document.body.classList.remove('home');navCloseAll();document.body.classList.add('sheet');setNav('tools');openRisk()}catch(x){}return}
   document.body.classList.remove('home');try{navCloseAll();if(a==='sig'){var s=$('scr');if(s)s.hidden=false}setNav(a==='sig'?'sig':'chart')}catch(x){}})}
 function openHome(){try{if(!HM)buildHome();navCloseAll();document.body.classList.add('home');setNav('home');
-  HMFIRST=!window.__hmSeen;window.__hmSeen=true;var d=new Date();HM.querySelector('#hm-d').textContent=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});homeRender();homeCloud();clearInterval(HMT);HMT=setInterval(function(){try{if(document.body.classList.contains('home'))homeRender();else clearInterval(HMT)}catch(e){}},15000)}catch(e){}}
+  HMFIRST=!window.__hmSeen;window.__hmSeen=true;var d=new Date();HM.querySelector('#hm-d').textContent=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});homeRender();homeCloud();homeTC();clearInterval(HMT);HMT=setInterval(function(){try{if(document.body.classList.contains('home'))homeRender();else clearInterval(HMT)}catch(e){}},15000)}catch(e){}}
 (function(){var hb=document.createElement('button');hb.dataset.n='home';hb.innerHTML='<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/></svg>Home';var f=bn.querySelector('button');bn.insertBefore(hb,f);window.__openHome=openHome;
  bn.addEventListener('click',function(){['gxjrn','gxbkp','gxrisk','gxpls'].forEach(function(i){var o=document.getElementById(i);if(o)o.classList.remove('show')})},true);
  bn.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.n==='home'){e.stopPropagation();e.preventDefault();try{navigator.vibrate&&navigator.vibrate(6)}catch(x){}openHome();return}
