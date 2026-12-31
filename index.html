@@ -7171,6 +7171,8 @@ var SEC=[
   ['[data-t=alr]','bell','Chart alerts','Alerts at key levels and absorption','sw'],
   ['[data-t=mv]','pulse','Fast-mover scan','Alert when a top-300 coin moves fast','sw'],
   ['@attn','eye','Attention warnings','Pop-up when a coin gets a big-move flag (not a trade signal)','swls']]],
+ ['Home screen',[
+  ['@dflt','trend','Trend Core first on Home','ON: Trend Core (paper test) shows first. OFF: the old strategy view shows first. Nothing is removed either way','swls']]],
  ['Trading and tools',[
   ['#kcfg','sliders','Strategy settings','Trend rules, stops and filters','go','chart'],
   ['#expbtn','rocket','Rocket Singh','Reads the chart and explains it in plain English','go','chart'],
@@ -7217,9 +7219,10 @@ SEC.forEach(function(s){html+='<div class="gt-t">'+s[0]+'</div><div class="gt-c"
   var k=rows.length;rows.push(r);
   var imp=r[0]==='@bkp';html+='<button class="gt-r'+(imp?' gt-imp':'')+'" type="button" data-k="'+k+'"><span class="gt-i">'+ico(r[1])+'</span><span class="gt-x2"><b>'+r[2]+(imp?'<span class="gt-bdg">IMPORTANT</span>':'')+'</b><small>'+r[3]+'</small></span>'+
    (r[4]==='sw'||r[4]==='sw2'||r[4]==='swls'?'<span class="gt-sw"></span>':r[4]==='val'?'<span class="gt-v"></span>':'<span class="gt-go">'+ico('chev')+'</span>')+'</button>'});html+='</div>'});
-html+='<div class="gt-f">Build gx106<br>'+(window.__bootLine?window.__bootLine():'')+'Trend is a research tool. Paper-test only, not financial advice.<br>No real money until the Lab shows proof.</div></div>';
+html+='<div class="gt-f">Build gx108<br>'+(window.__bootLine?window.__bootLine():'')+'Trend is a research tool. Paper-test only, not financial advice.<br>No real money until the Lab shows proof.</div></div>';
 P.innerHTML=html;document.body.appendChild(P);
 var DP2=null;window.addEventListener('beforeinstallprompt',function(e){DP2=e});window.addEventListener('appinstalled',function(){DP2=null;try{sync()}catch(x){}});
+function dfOld(){try{return localStorage.getItem('cofr-dflt')==='old'}catch(e){return false}}
 function attOff(){try{return JSON.parse(localStorage.getItem('cofr-att-off'))===true}catch(e){return false}}
 function updApp(){try{window.gxVeil()}catch(e){}var ps=[];try{if(navigator.serviceWorker)ps.push(navigator.serviceWorker.getRegistrations().then(function(a){return Promise.all(a.map(function(r){return r.unregister()}))}))}catch(e){}try{if(window.caches)ps.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}))}catch(e){}
   var rl=false,go=function(){if(rl)return;rl=true;setTimeout(function(){location.reload()},320)};
@@ -7229,7 +7232,7 @@ function orig(r){return r[0].charAt(0)==='@'?document.body:(tog.querySelector(r[
 function sync(){[].forEach.call(P.querySelectorAll('.gt-r'),function(el){var r=rows[+el.dataset.k],o=orig(r);if(!o){el.style.display='none';return}
   if(r[0]==='@inst'){el.style.display=DP2?'':'none';return}
   if(r[0]==='@bkp'){var lb=0;try{lb=+localStorage.getItem('cofr-lastbk')||0}catch(x){}var sm=el.querySelector('small'),dd=lb?Math.floor((Date.now()-lb)/86400000):-1;if(sm){if(!lb){sm.className='w';sm.textContent='No backup yet. Make one now, or you lose everything if the app is removed.'}else if(dd>=3){sm.className='w';sm.textContent='Last backup '+dd+' days ago. Make a new one.'}else{sm.className='g';sm.textContent='Last backup '+(dd<1?'today':dd+' day'+(dd===1?'':'s')+' ago')+'. Remember to save the text somewhere safe.'}}return}
-  if(r[4]==='swls'){el.classList.toggle('on',!attOff());return}
+  if(r[4]==='swls'){el.classList.toggle('on',r[0]==='@dflt'?!dfOld():!attOff());return}
   if(r[4]==='sw')el.classList.toggle('on',o.classList.contains('on'));
   else if(r[4]==='sw2')el.classList.toggle('on',/\bON\b/i.test(o.textContent));
   else if(r[4]==='val'){var t=(o.textContent||'').split(':');el.querySelector('.gt-v').textContent=(t[1]||t[0]).trim()}})}
@@ -7239,7 +7242,7 @@ P.addEventListener('click',function(e){e.stopPropagation();
   if(e.target.closest('.gt-x')){closeIt();return}
   var el=e.target.closest('.gt-r');if(!el)return;var r=rows[+el.dataset.k],o=orig(r);if(!o)return;
   try{navigator.vibrate&&navigator.vibrate(6)}catch(x){}
-  if(r[4]==='swls'){try{localStorage.setItem('cofr-att-off',JSON.stringify(!attOff()))}catch(x){}sync();return}
+  if(r[4]==='swls'){if(r[0]==='@dflt'){try{localStorage.setItem('cofr-dflt',dfOld()?'tc':'old')}catch(x){}}else{try{localStorage.setItem('cofr-att-off',JSON.stringify(!attOff()))}catch(x){}}sync();return}
   if(r[4]==='act'){if(r[0]==='@home'){document.body.classList.remove('sheet');if(window.__openHome)window.__openHome();return}if(r[0]==='@test'){document.body.classList.remove('sheet');navCloseAll();setNav('bt');var _b=document.getElementById('btbtn');if(_b)_b.click();return}if(r[0]==='@upd')updApp();else if(r[0]==='@risk')openRisk();else if(r[0]==='@pls'){document.body.classList.remove('sheet');openPls()}else if(r[0]==='@jrnl'){document.body.classList.remove('sheet');openJrn()}else if(r[0]==='@bkp'){document.body.classList.remove('sheet');openBkp()}else instApp();return}
   if(r[4]==='sw'||r[4]==='sw2'||r[4]==='val'){window.__gxKeep=1;try{o.click()}finally{window.__gxKeep=0}}else o.click();
   if(r[4]==='go'){document.body.classList.remove('sheet');try{setNav(r[5]||'chart')}catch(x){}}
@@ -7531,7 +7534,7 @@ function openPls(){try{if(!PLO)buildPls();PLO.classList.add('show');var b=docume
 function jStreak(a){var d0=new Date();d0.setHours(0,0,0,0);var td=a.filter(function(t){return t.t>=d0.getTime()}),k=0;for(var i=td.length-1;i>=0;i--){if(jRoe(td[i])<=0)k++;else break}
  if(k>=3)return '<div class="rk-m bad"><b>'+k+' losses in a row today. Stop trading for today.</b> Losing streaks are when most big mistakes happen (revenge trades, more leverage). Come back tomorrow.</div>';
  if(k===2)return '<div class="rk-m warn">2 losses in a row today. One more and it is time to stop for the day.</div>';return ''}
-var BKEYS=['cofr-lab','cofr-labx','cofr-raw','cofr-jrn','cofr-t3','cofr-prime','cofr-pp','cofr-ppk','cofr-att','cofr-rc','cofr-coins','cofr-rk','cofr-jl','cofr-rd','cofr-tw','cofr-vp','cofr-mtf','cofr-smc'],BK=null,bkArm=0;
+var BKEYS=['cofr-lab','cofr-labx','cofr-raw','cofr-jrn','cofr-t3','cofr-prime','cofr-pp','cofr-ppk','cofr-att','cofr-rc','cofr-coins','cofr-rk','cofr-jl','cofr-rd','cofr-tw','cofr-vp','cofr-mtf','cofr-smc','cofr-dflt'],BK=null,bkArm=0;
 function buildBkp(){var st=document.createElement('style');st.id='gxbkp-css';st.textContent=
  '#gxbkp{display:none;position:fixed;left:0;right:0;top:0;bottom:64px;z-index:61;flex-direction:column;background:var(--bg,#000);color:var(--fg,#e9edf5);font-family:var(--ui)}#gxbkp.show{display:flex}'+
  '#gxbkp .rk-h{display:flex;align-items:flex-end;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 18px) 18px 8px}#gxbkp .rk-h h2{margin:0;font:800 24px/1.1 var(--ui)}#gxbkp .rk-h small{display:block;margin-top:5px;font:500 12.5px var(--ui);color:var(--dim)}'+
@@ -7687,8 +7690,8 @@ function tcClean(j){if(!j||typeof j!=='object'||!Array.isArray(j.tr)||!Array.isA
    tr:j.tr.filter(function(t){return t&&typeof t==='object'&&tcNum(t.r)}),
    pos:j.pos.filter(function(p){return p&&typeof p==='object'&&tcNum(p.entry)&&tcNum(p.stop)&&tcNum(p.stop0)}),
    uni:Array.isArray(j.uni)?j.uni.filter(function(u){return u&&typeof u.sym==='string'}):[]}}
-function tcCard(){
-  var T='\u2605 Default strategy \u00b7 Trend Core';
+function tcCard(old){
+  var T=old?'Trend Core \u00b7 paper test':'\u2605 Default strategy \u00b7 Trend Core';
   if(HMTC===null)return hCard(T,'<div class="hm-sk"></div>');
   if(HMTC===false)return hCard(T,'<div class="hm-s">Not available right now. It starts after the first daily run of the Cloud Lab.</div>');
   var S=HMTC,n=S.tr.length,w=0,gw=0,gl=0;S.tr.forEach(function(t){if(t.r>0){w++;gw+=t.r}else gl-=t.r});
@@ -7710,7 +7713,7 @@ function tcCard(){
 function homeTC(){fetch('trendcore.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){HMTC=tcClean(j);homeRender()}).catch(function(){HMTC=false;homeRender()})}
 function homeRender(){if(!HM)return;var T=[];try{T=(window.__lab.LAB.tr||[]).filter(function(t){return t&&typeof t==='object'&&(t.st!=='closed'||(typeof t.R==='number'&&isFinite(t.R)))})}catch(e){}
   var d0=new Date();d0.setHours(0,0,0,0);var td=T.filter(function(t){return t.st==='closed'&&t.t1>=d0.getTime()&&isFinite(t.R)}),tn=0;td.forEach(function(t){tn+=t.R});
-  var st=hStats(T),h=tcCard()+hMarkets();
+  var dfo=false;try{dfo=localStorage.getItem('cofr-dflt')==='old'}catch(e){}var tcH=tcCard(dfo),st=hStats(T),h=dfo?hMarkets():tcH+hMarkets();
   h+='<div class="hm-a"><button type="button" data-a="risk">Risk calculator</button><button type="button" data-a="chart">Open chart</button><button type="button" data-a="sig">Signals</button></div>';
   h+='<div class="hm-sec">Your paper test</div>';
   var gc=document.getElementById('gxc'),lim=gc?gc.textContent:'-';
@@ -7724,6 +7727,7 @@ function homeRender(){if(!HM)return;var T=[];try{T=(window.__lab.LAB.tr||[]).fil
   else{var cs=hStats(cl);h+=hCard('Cloud Lab · runs without the app','<div class="hm-big">'+cs.n+' <small>of 100 closed trades</small></div>'+hBar(cs.n/100)+'<div class="hm-eq">'+eqSvg(cl)+'</div><div class="hm-g">'+hStat(cs.n?Math.round(100*cs.w/cs.n)+'%':'-','Win rate')+hStat(hR(cs.net),'Net after fees',hCol(cs.net))+hStat(cs.open,'Open')+'</div><div class="hm-v">'+hEsc(hVerdict(cs))+'</div>')}
   ['forex','stock'].forEach(function(m){var A=[];try{A=window.__lab.TL.tr.filter(function(t){return t&&t.mk===m&&(t.st!=='closed'||(typeof t.R==='number'&&isFinite(t.R)))})}catch(e){}var q=hStats(A);
     h+=hCard('Proof meter · '+MNM[m]+' Lab','<div class="hm-big">'+q.n+' <small>of 100 closed trades</small></div>'+hBar(q.n/100)+'<div class="hm-eq">'+eqSvg(A)+'</div><div class="hm-g">'+hStat(q.n?Math.round(100*q.w/q.n)+'%':'-','Win rate')+hStat(hR(q.net),'Net after fees',hCol(q.net))+hStat(q.open,'Open')+'</div><div class="hm-v">'+hEsc(hVerdict(q))+'</div><div class="hm-s">Not tested before. This Lab is the test.</div>')});
+  if(dfo)h+=tcH;
   h+='<div class="hm-sec">Warnings and chart</div>';
   var fl=[];try{fl=window.__att.flags().filter(function(f){return f&&f.ev==null&&f.c&&Date.now()-f.t<26*3600000})}catch(e){}
   h+=hCard('Attention · big-move warnings',fl.length?'<div class="hm-ch">'+fl.map(function(f){return '<span><b>'+hEsc(f.s)+'</b><small>'+Math.max(0,(Date.now()-f.t-3600000)/3600000).toFixed(1)+'h</small></span>'}).join('')+'</div><div class="hm-s">A flag says a big move is more likely in 24h. Not the direction. Not a trade signal.</div>':'<div class="hm-s">No active flags right now.</div>');
@@ -8010,6 +8014,7 @@ function wake(on){
 function voiceToggle(){
   HM.voice=!HM.voice;
   if(HM.voice){
+    if(!HM.bk||typeof HM.bk!=='object')HM.bk={};
     var n=Date.now();TFS.forEach(function(t){HM.bk[t[1]]=bkey(t,n)});
     clearInterval(HM.wt);HM.wt=setInterval(tick,5000);wake(true);
     if(window.speechSynthesis){say('Huge move voice alert is on.')}
@@ -8152,7 +8157,7 @@ function rkRender(){
   setTimeout(rsgRun,50);
 }
 function setView(v){
-  var nv=v==='dt'?'dt':v==='sg'?'sg':'rk';if(HM.view&&HM.view!==nv&&!HM.bk)HM.pv=HM.view;HM.bk=0;
+  var nv=v==='dt'?'dt':v==='sg'?'sg':'rk';if(HM.view&&HM.view!==nv&&!HM.nb)HM.pv=HM.view;HM.nb=0;
   HM.view=nv;
   var rk=$h('hmrk'),dt=$h('hmdt'),sgp=$h('hmsg');if(rk)rk.hidden=HM.view!=='rk';if(dt)dt.hidden=HM.view!=='dt';if(sgp)sgp.hidden=HM.view!=='sg';
   clearInterval(HM.sgt);HM.sgt=0;
@@ -8182,7 +8187,7 @@ window.hmOpen=function(){
   var r=$h('hmrf');if(r)r.onclick=function(){if(HM.view==='dt')load();else{RK.d={};RK.at=0;RK.rend=0;rkRun();rkRender()}};
   var v=$h('hmvo');if(v)v.onclick=voiceToggle;
 };
-window.__hmBack=function(){var p=$h('hmp');if(!p||p.hidden||HM.view==='rk')return false;var t=HM.pv&&HM.pv!==HM.view?HM.pv:'rk';HM.pv='rk';HM.bk=1;setView(t);return true};
+window.__hmBack=function(){var p=$h('hmp');if(!p||p.hidden||HM.view==='rk')return false;var t=HM.pv&&HM.pv!==HM.view?HM.pv:'rk';HM.pv='rk';HM.nb=1;setView(t);return true};
 window.hmHide=function(){var p=$h('hmp');if(p)p.hidden=true;clearInterval(HM.rt);HM.rt=0;clearInterval(HM.sgt);HM.sgt=0};
 window.hmShut=function(){window.hmHide();if(typeof NAVCUR!=='undefined'&&NAVCUR==='hm')setNav('chart')};
 window.__hm=HM;window.hmTh=th;window.__rk={RK:RK,score:rkScore,list:rkList,coins:rkCoins,render:rkRender,RT:RT};
