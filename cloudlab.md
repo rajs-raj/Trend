@@ -26,7 +26,7 @@ Rule: one third closes at each of 3 targets (1R, 2R, 3R). After TP1 the stop mov
 | LUNC | SELL | 3 | +0.14R |
 | SAGA | SELL | 3 | -0.07R |
 | CRCLB | SELL | 3 | -0.15R |
-| SUPER | SELL | 3 | -0.11R |
+| SUPER | SELL | 3 | -0.12R |
 
 ## Closed (latest 30)
 
