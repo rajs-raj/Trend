@@ -22,10 +22,10 @@ Rule: one third closes at each of 3 targets (1R, 2R, 3R). After TP1 the stop mov
 | AVAX | SELL | 3 | -0.26R |
 | NIL | SELL | 3 | +0.22R |
 | AVNT | SELL | 3 | +0.35R |
-| LUNC | SELL | 3 | +0.17R |
-| SAGA | SELL | 3 | -0.17R |
+| LUNC | SELL | 3 | +0.18R |
+| SAGA | SELL | 3 | -0.16R |
 | CRCLB | SELL | 3 | -0.14R |
-| SUPER | SELL | 3 | -0.03R |
+| SUPER | SELL | 3 | -0.02R |
 
 ## Closed (latest 30)
 
