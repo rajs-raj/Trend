@@ -2,34 +2,35 @@
 
 ## Verdict summary
 
-Only 0 closed trades. Too few to conclude anything. Need 30+, better 100+.
+Only 1 closed trade. Too few to conclude anything. Need 30+, better 100+.
 
 4h Trend signals only, 3 stars and above, fee and slippage 0.3% included. Runs on GitHub, the app can stay closed.
 
-Rule: one third closes at each of 3 targets (1R, 2R, 3R). After TP1 the stop moves to entry. Results below count only trades under this rule (26 older closed trades with the old rule are not counted).
+Rule: one third closes at each of 3 targets (1R, 2R, 3R). After TP1 the stop moves to entry. Results below count only trades under this rule (27 older closed trades with the old rule are not counted).
 
 ## Results by stars (closed)
 
 | Stars | Trades | Win | Avg R | PF |
 |---|---|---|---|---|
-| **All** | 0 | - | - | - |
+| 6 stars | 1 | 0% | -1.03R | 0.00 |
+| **All** | 1 | 0% | -1.03R | 0.00 |
 
-## Open (9)
+## Open (7)
 
 | Coin | Side | Stars | Now |
 |---|---|---|---|
-| CVC | SELL | 3 | +0.07R |
-| SPELL | BUY | 6 | -1.00R |
-| AVAX | SELL | 3 | +0.08R |
-| NIL | SELL | 3 | +0.93R |
-| AVNT | SELL | 3 | +0.59R |
-| LUNC | SELL | 3 | +0.51R |
-| SAGA | SELL | 3 | +0.06R |
-| CRCLB | SELL | 3 | +0.33R |
-| SUPER | SELL | 3 | +0.07R |
+| CVC | SELL | 3 | +0.16R |
+| AVAX | SELL | 3 | +0.20R |
+| NIL | SELL | 3 | +1.05R |
+| AVNT | SELL | 3 | +0.64R |
+| LUNC | SELL | 3 | +0.60R |
+| SAGA | SELL | 3 | +0.12R |
+| SUPER | SELL | 3 | +0.15R |
 
 ## Closed (latest 30)
 
-None yet.
+| Coin | Side | Stars | Result |
+|---|---|---|---|
+| SPELL | BUY | 6 | -1.03R SL |
 
 No real money until 100+ closed trades are profitable after fees.
