@@ -2,7 +2,7 @@
 
 ## Verdict summary
 
-Only 2 closed trades. Too few to conclude anything. Need 30+, better 100+.
+Only 3 closed trades. Too few to conclude anything. Need 30+, better 100+.
 
 4h Trend signals only, 3 stars and above, fee and slippage 0.3% included. Runs on GitHub, the app can stay closed.
 
@@ -13,18 +13,17 @@ Rule: one third closes at each of 3 targets (1R, 2R, 3R). After TP1 the stop mov
 | Stars | Trades | Win | Avg R | PF |
 |---|---|---|---|---|
 | 6 stars | 1 | 0% | -1.03R | 0.00 |
-| 3 stars | 1 | 0% | -1.03R | 0.00 |
-| **All** | 2 | 0% | -1.03R | 0.00 |
+| 3 stars | 2 | 0% | -1.02R | 0.00 |
+| **All** | 3 | 0% | -1.02R | 0.00 |
 
-## Open (6)
+## Open (5)
 
 | Coin | Side | Stars | Now |
 |---|---|---|---|
-| TLM | SELL | 4 | +0.30R |
-| AVAX | SELL | 3 | +0.46R |
-| NIL | SELL | 3 | +1.66R |
-| AVNT | SELL | 3 | -0.74R |
-| LUNC | SELL | 3 | +0.92R |
+| TLM | SELL | 4 | +0.28R |
+| AVAX | SELL | 3 | +0.45R |
+| NIL | SELL | 3 | +1.63R |
+| LUNC | SELL | 3 | +0.91R |
 | SUPER | SELL | 3 | +0.31R |
 
 ## Closed (latest 30)
@@ -33,5 +32,6 @@ Rule: one third closes at each of 3 targets (1R, 2R, 3R). After TP1 the stop mov
 |---|---|---|---|
 | CVC | SELL | 3 | -1.03R SL |
 | SPELL | BUY | 6 | -1.03R SL |
+| AVNT | SELL | 3 | -1.02R SL |
 
 No real money until 100+ closed trades are profitable after fees.
