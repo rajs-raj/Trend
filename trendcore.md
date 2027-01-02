@@ -2,10 +2,10 @@
 
 **NOT PROVEN. Paper only.** Real money only after 100+ closed paper trades (better 200-300) that stay positive after costs, with the rules unchanged. Leverage 3x at most.
 
-Last daily candle processed: **2026-12-31**
+Last daily candle processed: **2027-01-01**
 
 ## Market filter
-BTC close 49382.95 vs 100-day average 67392.72 → **CASH: no new trades**
+BTC close 47381.01 vs 100-day average 67022.56 → **CASH: no new trades**
 
 ## Progress
 | Closed trades | Win rate | Avg R | Total R | Profit factor | Max drawdown (R) | Cum R | Peak R |
@@ -21,7 +21,7 @@ None.
 None yet.
 
 ## Coins watched today (14)
-#1 BTC ($1747M/day) · #2 ETH ($666M/day) · #3 SOL ($224M/day) · #4 ZEC ($155M/day) · #5 XRP ($108M/day) · #6 FTM ($83M/day) · #7 BNB ($70M/day) · #8 NEAR ($62M/day) · #9 U ($40M/day) · #10 NVDAB ($38M/day) · #11 STRK ($35M/day) · #12 DOGE ($32M/day) · #13 ENA ($31M/day) · #14 PEPE ($31M/day)
+#1 BTC ($1738M/day) · #2 ETH ($662M/day) · #3 SOL ($224M/day) · #4 ZEC ($156M/day) · #5 XRP ($108M/day) · #6 FTM ($83M/day) · #7 BNB ($69M/day) · #8 NEAR ($61M/day) · #9 U ($40M/day) · #10 NVDAB ($37M/day) · #11 STRK ($36M/day) · #12 DOGE ($32M/day) · #13 ENA ($31M/day) · #14 PEPE ($31M/day)
 
 ## What this test assumes (read this)
 - Prices are Binance spot daily candles (00:00 UTC close) as a stand-in for the perpetual futures. Futures prices and real funding are not used.
